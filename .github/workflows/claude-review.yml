@@ -1,4 +1,4 @@
-name: claude-review
+name: mrfbengaluru-wq
 
 on:
   pull_request:
