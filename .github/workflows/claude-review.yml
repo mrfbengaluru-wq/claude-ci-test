@@ -1,0 +1,38 @@
+name: claude-review
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - id: oidc
+        uses: actions/github-script@v7
+        with:
+          script: return await core.getIDToken()
+
+      - name: Exchange token
+        env:
+          JWT: ${{ steps.oidc.outputs.result }}
+        run: |
+          set -euo pipefail
+          jq -n --arg jwt "$JWT" \
+            --arg rule "fdr1_01FCUjc68jJZU2ZR9tuehuuD" \
+            --arg org "10f98482-bd3d-4157-a13e-1743c32354f6" \
+            --arg sa "svac_012LpCNHasKL4hQDUaEfUU74" \
+            --arg ws "wrkspc_01V3XPAUAERw5XAwvSA3zGA" \
+            '{grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",assertion:$jwt,federation_rule_id:$rule,organization_id:$org,service_account_id:$sa,workspace_id:$ws}' > payload.json
+
+          curl -sS -o resp.json -w 'HTTP %{http_code}\n' \
+            https://api.anthropic.com/v1/oauth/token \
+            -H 'content-type: application/json' \
+            -d @payload.json
+
+          jq . resp.json
+          jq -e '.access_token' resp.json > /dev/null
