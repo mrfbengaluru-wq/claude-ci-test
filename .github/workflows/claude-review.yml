@@ -1,4 +1,4 @@
-name: mrfbengaluru-wq
+name: claude-ci-test
 
 on:
   pull_request:
