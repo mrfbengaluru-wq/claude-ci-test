@@ -17,7 +17,7 @@ jobs:
         with:
           script: return await core.getIDToken()
 
-      - name: Exchange token
+      - name: github-workloads
         env:
           JWT: ${{ steps.oidc.outputs.result }}
         run: |
