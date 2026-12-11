@@ -1,0 +1,40 @@
+# The sandbox every crew session runs in.
+# Networking is `limited`: with limited networking, web_search and web_fetch only
+# return pages from the hosts listed here. This is a starter list of film, art and
+# music reference sites; add the sites your crew needs. To let research reach any
+# site, change `type: limited` to `type: unrestricted` (that opens all outbound
+# traffic from the sandbox too, so keep secrets out of it).
+name: film-crew-studio
+config:
+  type: cloud
+  networking:
+    type: limited
+    allow_package_managers: true
+    allowed_hosts:
+      - en.wikipedia.org
+      - "*.wikipedia.org"
+      - commons.wikimedia.org
+      - www.imdb.com
+      - letterboxd.com
+      - mubi.com
+      - www.criterion.com
+      - www.bfi.org.uk
+      - theasc.com
+      - www.studiobinder.com
+      - nofilmschool.com
+      - film-grab.com
+      - www.youtube.com
+      - vimeo.com
+      - www.indiewire.com
+      - variety.com
+      - www.hollywoodreporter.com
+      - deadline.com
+      - www.metmuseum.org
+      - www.vam.ac.uk
+      - www.vogue.com
+      - www.behance.net
+      - www.artstation.com
+      - www.allmusic.com
+      - www.soundonsound.com
+      - higgsfield.ai
+      - docs.higgsfield.ai

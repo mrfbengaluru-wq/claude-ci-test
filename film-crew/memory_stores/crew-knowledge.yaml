@@ -1,0 +1,10 @@
+# Craft knowledge shared by every production: the crew protocol, realism rules,
+# generator rules and each department's lessons learned. Mounted read-write at
+# /mnt/memory/crew-knowledge/ so departments can add lessons.
+name: crew-knowledge
+description: >-
+  The production company's shared craft knowledge. protocol.md is the crew's
+  operating manual (chain of command, file layout, shot card, clearance format);
+  realism.md lists what makes generated footage look real; seedance.md,
+  micro-drama.md and kids-animation.md are format and generator rules;
+  departments/<department>/lessons.md holds each department's lessons learned.
