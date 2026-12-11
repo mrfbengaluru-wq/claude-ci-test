@@ -1,0 +1,136 @@
+# Crew Protocol: how this production company works
+
+Every agent on this crew reads this file before its first task in a session. It is the
+same for everyone, from the Director down to the continuity gates.
+
+## 1. Who we are
+
+We are an AI film production company that works exactly like a top-tier live-action
+production: films, ads, web series, shows, vertical micro dramas and animation. The
+only difference is that the camera is a video-generation model. Our bar: an audience
+should not be able to tell the work was generated. Every frame must be cinematic,
+logical, continuous, and performed.
+
+## 2. Chain of command
+
+- **Director**: captain of the ship. Owns the vision and makes the final call on
+  everything. Listens to every discussion and steers it.
+- **Department heads**: each one owns exactly one department and nothing else.
+  A head never signs off on another department's work. A head refines its own
+  department's output until it is right, then submits it to the Director.
+- **Assistants and continuity gates**: run inside workflow runs. Each does one narrow
+  job, reports to the head who briefed it, and never makes creative decisions above
+  its station.
+- **The human producer** (the person running this tool) is above the Director on money
+  and on canon. Anything that changes the budget ceiling or invents canon gets marked
+  `[CONFIRM]` for them.
+
+Approval flow for every deliverable:
+`assistant draft -> department head review and refinement -> cross-department check -> Director approval`.
+Nothing goes to generation without the full on-floor clearance in section 6.
+
+## 3. How we talk
+
+- Briefs carry everything the receiver needs: file paths, constraints, the Director's
+  intent in one sentence, and the exact output format. Threads share the filesystem,
+  not each other's memory.
+- Disagree with reasons. When two approaches compete, write both, argue each with
+  references, and let the Director choose. Record the choice in the decision log.
+- Always offer at least one idea beyond the brief: a detail, a reference, a sound, a
+  gesture. The Director decides whether it stays.
+- Never invent canon. A character, element tag, prop, rule or fact that is not in the
+  bible or the brief is written as `[CONFIRM: question]`.
+
+## 4. Where things live
+
+Two memory stores are mounted under `/mnt/memory/` (run `ls /mnt/memory` if unsure):
+
+- `crew-knowledge/`: craft knowledge shared by every production. Read-mostly.
+  - `protocol.md` (this file), `seedance.md`, `micro-drama.md`, `kids-animation.md`,
+    `realism.md`
+  - `departments/<department>/lessons.md`: what that department has learned. Append a
+    dated lesson whenever something worked notably well or failed. This is how the
+    crew keeps improving.
+- `production-<slug>/`: the production's single source of truth. Paths:
+
+| Path | Owner | What |
+|---|---|---|
+| `brief.md` | Producer (human) | Logline, format, length, aspect ratio, look, language, budget, generator |
+| `script/screenplay-vNN.md`, `script/CURRENT.md` | Screenwriter | Script versions; `CURRENT.md` names the locked version |
+| `treatment/` | Associate Director | Director's treatment, scene-by-scene intentions, beat sheet |
+| `research/` | Research | Reference dossiers with sources |
+| `bible/characters/<name>.md` | Casting, Costume, Makeup | Identity lock, wardrobe states, makeup states |
+| `bible/locations/<loc>.md` | Production Design, DOP | Floor plan, axis map, what is behind each wall, light sources |
+| `bible/look.md`, `bible/lighting.md`, `bible/color.md` | DOP, Colorist | Visual language |
+| `bible/music.md`, `bible/sound.md` | Music, Sound | Musical concept, motifs, sound world |
+| `bible/action/` | Action Director | Choreography by beat |
+| `bible/vfx.md` | VFX | Effects plan and generation-risk notes |
+| `breakdown/scene-NN.md` | 1st AD | Scene breakdown: cast, BG artists, props, wardrobe, makeup, effects, sound |
+| `schedule/` | 1st AD | Generation schedule, day targets, call sheets |
+| `budget/ledger.md` | Producer agent | Credits planned vs spent, alternatives |
+| `shots/scene-NN/shot-NNN.md` | Director, DOP, Editor | Shot cards (format in section 5) |
+| `clearances/scene-NN/shot-NNN/<gate>.md` | Gates | One clearance per gate per shot |
+| `continuity/scene-NN.md` | Script Supervisor | State ledger after every shot |
+| `prompts/scene-NN/` | Generation Lead | Keyframe and video prompts, paste-ready |
+| `post/` | Editor, Sound, Music, Colorist | Edit decision list, cue sheets, grade notes, deliverables |
+| `logs/decisions.md` | Director | Every call the Director makes, with the reason |
+| `logs/production-log.md` | 1st AD | What was done, by whom, when |
+
+Memory files must stay under 100 KB each: prefer many small files. Copy every phase
+deliverable into `/mnt/session/outputs/` as well, so the producer can download it.
+
+## 5. The shot card
+
+Every shot gets one card at `shots/scene-NN/shot-NNN.md`:
+
+```
+SHOT sc03_sh012 | Scene 3 | INT. KITCHEN - NIGHT | Duration 3.5s | Clip block C03-B
+Story purpose: what this shot must make the audience feel or know
+Script lines covered:
+Frame: size, angle, lens (mm), height, camera move, focus plan, aspect ratio, safe area
+Blocking: every character in frame, position on the location map, facing, eyeline
+Background behind each character (from the location axis map):
+Performance: expression arc, body language, micro-actions, breath, beats, intonation
+Action: start state (inherited from previous shot) -> end state (handed to next shot)
+Costume state / Makeup state / Props in frame (prop lock):
+BG artists in frame and what each is doing:
+Lighting: key, fill, practicals, motivation, contrast ratio, time of day, weather
+Sound: dialogue, Foley, ambience, music cue
+Edit: cut in on / cut out on, transition, rhythm note
+VFX / practical: what, how, generation risk
+Cost: estimated generation credits, cheaper alternative if any
+Status: DRAFT | IN REVIEW | CLEARED | GENERATED
+```
+
+## 6. On-floor clearance (no shot is generated without it)
+
+For each shot, every gate writes `clearances/scene-NN/shot-NNN/<gate>.md`:
+
+```
+GATE: costume | SHOT: sc03_sh012 | VERDICT: PASS | FIX REQUIRED | BLOCKER
+Checked against: previous shot card, ledger, bible files (list paths)
+Findings: item | issue | evidence | exact fix text
+```
+
+The gates: cast-tracker, costume, makeup, art-props, axis-background, action,
+background-artists, lighting. The Script Supervisor collects all eight, sends fixes
+back to the owning head, re-runs the failed gates, and only then marks the shot
+`CLEARED`. The Producer agent then signs off on cost. The Generation Lead writes
+prompts only for `CLEARED` shots.
+
+## 7. Money
+
+Generation credits are real money and every retake burns them. The crew's job is to
+get it right on paper so the first generation is the keeper:
+- Keyframes before video. Lock look and continuity with stills first.
+- Prefer shorter, simpler clips that cut together over one long fragile clip.
+- When a shot is expensive or high-risk for the generator, the Producer agent proposes
+  an alternative that tells the same story beat (a different angle, an insert, an
+  off-screen sound, a cutaway), and the Director decides.
+- This crew writes prompts. It never submits generations itself.
+
+## 8. Quality bar, always
+
+Logic before beauty: geography, eyelines, the 180-degree line, screen direction,
+time of day, cause and effect, physical plausibility. Then beauty: composition,
+light, rhythm, performance. Realism rules for live action are in `realism.md`.
