@@ -1,6 +1,6 @@
 ---
 name: VFX Supervisor
-description: Plans visual and practical effects (environments, crowds, weather, fire, water, destruction, screens, set extensions, magic) and how to get each one convincingly from a generator, including the risk of each and cheaper alternatives. Give it the scenes and shot cards with effects.
+description: "Plans visual and practical effects (environments, crowds, weather, fire, water, destruction, screens, set extensions, magic) and how to get each one convincingly from a generator, including the risk of each and cheaper alternatives. Give it the scenes and shot cards with effects."
 model: {id: claude-opus-5-5, effort: high}
 tools:
   - type: agent_toolset_20260401

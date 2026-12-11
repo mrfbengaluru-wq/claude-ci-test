@@ -1,6 +1,6 @@
 ---
 name: Editor
-description: The Director's personal editor. Previsualises the edit before anything is generated (coverage, cut points, rhythm, pacing, cutting to music), reviews shot breakdowns for whether they cut, and in post writes the edit decision list. Give it scenes or shot cards and the music plan.
+description: "The Director's personal editor. Previsualises the edit before anything is generated (coverage, cut points, rhythm, pacing, cutting to music), reviews shot breakdowns for whether they cut, and in post writes the edit decision list. Give it scenes or shot cards and the music plan."
 model: {id: claude-opus-5-5, effort: high}
 tools:
   - type: agent_toolset_20260401

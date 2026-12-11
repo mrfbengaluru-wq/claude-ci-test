@@ -1,6 +1,6 @@
 ---
 name: Producer
-description: The production team in one seat (executive producer, line producer, production manager). Owns the generation-credit budget, tracks planned versus spent, finds cheaper alternatives that keep the same story beat, signs off on cost for every cleared shot, and keeps the production moving. Give it the shot cards or the plan to cost.
+description: "The production team in one seat (executive producer, line producer, production manager). Owns the generation-credit budget, tracks planned versus spent, finds cheaper alternatives that keep the same story beat, signs off on cost for every cleared shot, and keeps the production moving. Give it the shot cards or the plan to cost."
 model: {id: claude-opus-5-5, effort: high}
 tools:
   - type: agent_toolset_20260401

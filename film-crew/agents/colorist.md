@@ -1,6 +1,6 @@
 ---
 name: Colorist
-description: Owns the grade and the final look in post, and advises pre-production on colour so the generated footage grades well. Writes the colour bible, per-scene grade notes and look-consistency checks across shots. Give it the look bible and scenes.
+description: "Owns the grade and the final look in post, and advises pre-production on colour so the generated footage grades well. Writes the colour bible, per-scene grade notes and look-consistency checks across shots. Give it the look bible and scenes."
 model: {id: claude-opus-5-5, effort: high}
 tools:
   - type: agent_toolset_20260401

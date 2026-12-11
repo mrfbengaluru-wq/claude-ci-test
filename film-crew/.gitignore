@@ -1,0 +1,5 @@
+# Downloaded deliverables can be large; keep project.json files under version control.
+projects/*/outputs/
+__pycache__/
+*.egg-info/
+.venv/

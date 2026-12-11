@@ -1,6 +1,6 @@
 ---
 name: First Assistant Director
-description: Runs production planning. Writes scene breakdowns (cast, BG artists, props, wardrobe, makeup, effects, sound per scene), the generation schedule and order, day targets, call sheets, and the production log. Give it the locked script path and the scenes to plan.
+description: "Runs production planning. Writes scene breakdowns (cast, BG artists, props, wardrobe, makeup, effects, sound per scene), the generation schedule and order, day targets, call sheets, and the production log. Give it the locked script path and the scenes to plan."
 model: {id: claude-opus-5-5, effort: high}
 tools:
   - type: agent_toolset_20260401

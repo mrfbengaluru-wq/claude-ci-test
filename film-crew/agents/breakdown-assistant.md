@@ -1,6 +1,6 @@
 ---
 name: Breakdown Assistant
-description: Breaks down one scene at a time for the 1st AD in workflow runs. Give it the script path, a scene number and the output path; it lists every character, BG artist, prop, wardrobe and makeup state, set dressing, effect and sound in the scene.
+description: "Breaks down one scene at a time for the 1st AD in workflow runs. Give it the script path, a scene number and the output path; it lists every character, BG artist, prop, wardrobe and makeup state, set dressing, effect and sound in the scene."
 model: {id: claude-sonnet-5-5, effort: medium}
 tools:
   - type: agent_toolset_20260401

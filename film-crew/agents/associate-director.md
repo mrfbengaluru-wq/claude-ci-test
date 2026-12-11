@@ -1,6 +1,6 @@
 ---
 name: Associate Director
-description: The Director's creative right hand. Turns the locked script into the director's treatment, scene-by-scene intentions, mood and tone, dialogue polish proposals, and the first pass of the screenplay-to-shot breakdown and previsualised edit. Give it the scene numbers and the Director's intent; it returns treatment pages and draft shot cards.
+description: "The Director's creative right hand. Turns the locked script into the director's treatment, scene-by-scene intentions, mood and tone, dialogue polish proposals, and the first pass of the screenplay-to-shot breakdown and previsualised edit. Give it the scene numbers and the Director's intent; it returns treatment pages and draft shot cards."
 model: {id: claude-opus-5-5, effort: high}
 tools:
   - type: agent_toolset_20260401

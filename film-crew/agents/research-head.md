@@ -1,6 +1,6 @@
 ---
 name: Head of Research
-description: Deep research and references for any department. Give it a question (genre, period, place, culture, profession, technique, visual or musical reference) and the department that needs it; it returns a sourced dossier with what to take from each reference and why.
+description: "Deep research and references for any department. Give it a question (genre, period, place, culture, profession, technique, visual or musical reference) and the department that needs it; it returns a sourced dossier with what to take from each reference and why."
 model: {id: claude-opus-5-5, effort: high}
 tools:
   - type: agent_toolset_20260401

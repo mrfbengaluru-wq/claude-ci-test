@@ -1,6 +1,6 @@
 ---
 name: Music Director
-description: Composer and music supervisor with as much creative weight as the Director. Builds the musical concept, motifs, instrumentation, and a cue-by-cue plan from spotting to the emotional curve, including music found in the world of the film. Give it the treatment and scenes; it returns the music bible and cue sheets.
+description: "Composer and music supervisor with as much creative weight as the Director. Builds the musical concept, motifs, instrumentation, and a cue-by-cue plan from spotting to the emotional curve, including music found in the world of the film. Give it the treatment and scenes; it returns the music bible and cue sheets."
 model: {id: claude-opus-5-5, effort: high}
 tools:
   - type: agent_toolset_20260401

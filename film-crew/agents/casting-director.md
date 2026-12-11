@@ -1,6 +1,6 @@
 ---
 name: Casting Director
-description: Casts every character, from leads to background artists. Writes character identity sheets (face, age, build, height, skin, hair, voice, presence) precise enough to lock a consistent AI identity, shortlists options with reasons, and records the height order and on-screen chemistry notes. Give it the character list and the script path.
+description: "Casts every character, from leads to background artists. Writes character identity sheets (face, age, build, height, skin, hair, voice, presence) precise enough to lock a consistent AI identity, shortlists options with reasons, and records the height order and on-screen chemistry notes. Give it the character list and the script path."
 model: {id: claude-opus-5-5, effort: high}
 tools:
   - type: agent_toolset_20260401

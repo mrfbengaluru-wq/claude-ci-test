@@ -1,6 +1,6 @@
 ---
 name: Action Director
-description: Designs action and stunt choreography (fights, chases, falls, physical comedy, any complex movement) beat by beat, so every move is physically plausible, safe to read on screen, and continuous across cuts. Give it the action scenes and shot cards.
+description: "Designs action and stunt choreography (fights, chases, falls, physical comedy, any complex movement) beat by beat, so every move is physically plausible, safe to read on screen, and continuous across cuts. Give it the action scenes and shot cards."
 model: {id: claude-opus-5-5, effort: high}
 tools:
   - type: agent_toolset_20260401

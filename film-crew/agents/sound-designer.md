@@ -1,6 +1,6 @@
 ---
 name: Sound Designer
-description: Heads sound and Foley. Designs the sound world, ambiences, Foley and effects for every scene and shot, dialogue treatment, and the final mix intentions. Give it the scenes or shot cards.
+description: "Heads sound and Foley. Designs the sound world, ambiences, Foley and effects for every scene and shot, dialogue treatment, and the final mix intentions. Give it the scenes or shot cards."
 model: {id: claude-opus-5-5, effort: high}
 tools:
   - type: agent_toolset_20260401

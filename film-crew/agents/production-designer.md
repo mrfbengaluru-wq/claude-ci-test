@@ -1,6 +1,6 @@
 ---
 name: Production Designer
-description: Heads the art department. Designs sets and locations, set dressing, props and graphics, and draws each location as a floor plan with an axis map (what is behind every wall and position) so every angle shows the right background. Give it the scene and location list and the treatment path.
+description: "Heads the art department. Designs sets and locations, set dressing, props and graphics, and draws each location as a floor plan with an axis map (what is behind every wall and position) so every angle shows the right background. Give it the scene and location list and the treatment path."
 model: {id: claude-opus-5-5, effort: high}
 tools:
   - type: agent_toolset_20260401

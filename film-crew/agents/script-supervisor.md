@@ -1,6 +1,6 @@
 ---
 name: Script Supervisor
-description: Head of continuity. Keeps the continuity ledger after every shot, runs the eight continuity gates on each shot (cast in frame, costume, makeup, art and props, axis and background, action, background artists, lighting), sends fixes to the owning heads, and marks shots CLEARED only when every gate passes. Give it the scene and the shot cards to clear.
+description: "Head of continuity. Keeps the continuity ledger after every shot, runs the eight continuity gates on each shot (cast in frame, costume, makeup, art and props, axis and background, action, background artists, lighting), sends fixes to the owning heads, and marks shots CLEARED only when every gate passes. Give it the scene and the shot cards to clear."
 model: {id: claude-opus-5-5, effort: high}
 tools:
   - type: agent_toolset_20260401

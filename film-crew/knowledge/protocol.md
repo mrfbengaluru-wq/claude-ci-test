@@ -118,7 +118,27 @@ back to the owning head, re-runs the failed gates, and only then marks the shot
 `CLEARED`. The Producer agent then signs off on cost. The Generation Lead writes
 prompts only for `CLEARED` shots.
 
-## 7. Money
+## 7. Dailies: checking what the generator actually made
+
+Clearance on paper is not the end. The producer generates the keyframe stills and
+uploads them to `/mnt/session/uploads/dailies/`, each file named with its ID (for
+example `KOHARU_SC03_KF02.png`). In a dailies session every gate opens each still
+with the `read` tool and checks the image itself against the shot card, the ledger and
+the bible: identity, wardrobe, makeup, props, background against the axis map, light
+direction, hands, text, and the realism tells. The DOP and Performance Director judge
+framing, light and performance. Each still gets one final verdict:
+
+- `APPROVED FOR VIDEO`: the still becomes the start frame for its clip.
+- `REGENERATE`: the Generation Lead writes a corrected prompt in
+  `prompts/scene-NN/fixes/` that changes only what failed, and says why.
+- `FIX IN POST`: a note for the Colorist or VFX Supervisor.
+
+Reviews go to `dailies/scene-NN/<still-name>.md`, with a `SUMMARY.md` per scene.
+Every failure the generator produced is a lesson: add it to the department's
+lessons file and, if it is a new tell, to `realism.md`. Video is generated only from
+approved stills.
+
+## 8. Money
 
 Generation credits are real money and every retake burns them. The crew's job is to
 get it right on paper so the first generation is the keeper:
@@ -129,7 +149,7 @@ get it right on paper so the first generation is the keeper:
   off-screen sound, a cutaway), and the Director decides.
 - This crew writes prompts. It never submits generations itself.
 
-## 8. Quality bar, always
+## 9. Quality bar, always
 
 Logic before beauty: geography, eyelines, the 180-degree line, screen direction,
 time of day, cause and effect, physical plausibility. Then beauty: composition,

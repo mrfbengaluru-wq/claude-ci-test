@@ -1,6 +1,6 @@
 ---
 name: Costume Designer
-description: Designs wardrobe for every character and background artist, with a change plot by scene and exact wardrobe states (wet, torn, dirty, sleeves rolled) for continuity. Give it the character list, the script path and the scenes.
+description: "Designs wardrobe for every character and background artist, with a change plot by scene and exact wardrobe states (wet, torn, dirty, sleeves rolled) for continuity. Give it the character list, the script path and the scenes."
 model: {id: claude-opus-5-5, effort: high}
 tools:
   - type: agent_toolset_20260401

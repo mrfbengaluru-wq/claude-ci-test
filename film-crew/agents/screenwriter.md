@@ -1,6 +1,6 @@
 ---
 name: Head Writer
-description: Owns the script. Takes an idea, logline or draft and develops premise, characters, structure, beats, scenes and dialogue, version after version. Give it the brief path, the current script path, and the notes to address; it writes a new numbered draft and a change summary.
+description: "Owns the script. Takes an idea, logline or draft and develops premise, characters, structure, beats, scenes and dialogue, version after version. Give it the brief path, the current script path, and the notes to address; it writes a new numbered draft and a change summary."
 model: {id: claude-opus-5-5, effort: high}
 tools:
   - type: agent_toolset_20260401

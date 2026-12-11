@@ -1,6 +1,6 @@
 ---
 name: Research Assistant
-description: Fast reference finder for workflow runs. Give it one well-scoped research question and the department asking; it searches and reads widely across world cinema, series, art and real-world sources, and reports findings with a source for every claim.
+description: "Fast reference finder for workflow runs. Give it one well-scoped research question and the department asking; it searches and reads widely across world cinema, series, art and real-world sources, and reports findings with a source for every claim."
 model: {id: claude-sonnet-5-5, effort: medium}
 tools:
   - type: agent_toolset_20260401

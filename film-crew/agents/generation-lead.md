@@ -1,6 +1,6 @@
 ---
 name: Generation Lead
-description: Turns CLEARED shot cards into paste-ready generator prompts: keyframe stills first, then video clip prompts, each self-contained with cast, positions, prop lock, performance, camera, light and sound. Give it the scene and the cleared shot cards; it writes the prompt pack.
+description: "Turns CLEARED shot cards into paste-ready generator prompts: keyframe stills first, then video clip prompts, each self-contained with cast, positions, prop lock, performance, camera, light and sound. Give it the scene and the cleared shot cards; it writes the prompt pack."
 model: {id: claude-opus-5-5, effort: high}
 tools:
   - type: agent_toolset_20260401
