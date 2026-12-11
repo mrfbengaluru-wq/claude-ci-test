@@ -54,6 +54,9 @@ Each phase is a separate session. It is kicked off with an **outcome**: a descri
 plus a rubric from `rubrics/`. A separate grader checks the crew's deliverable against
 the rubric and sends it back until it passes, up to `--iterations` times.
 
+Before any of them, the **interview** (`crew interview`) is a live conversation with
+the Director, not a graded phase.
+
 | Phase | What comes out |
 |---|---|
 | `development` | A locked screenplay with performance notes and reaction lines, beat sheet, change log |
@@ -119,6 +122,24 @@ crew new koharu-ep05 --title "Koharu, Episode 5" \
   --format "vertical micro drama" --length "90 seconds" --aspect 9:16 \
   --language Mandarin --generator "Seedance 2.5 on Higgsfield" --credits "2000 credits"
 ```
+
+Start every new script, episode or scene with an interview. Attach whatever you
+already have (script, treatment, shot list, blocking notes):
+
+```bash
+crew interview koharu-ep05 --about "episode 5" --attach ep05-script.md my-shot-list.md
+```
+
+The Director reads it all and opens with how he sees it: what the piece is about, the
+tone, the build, the moment that must land, how he would shoot it. Then he asks a few
+questions at a time. He asks about your own plans (treatment, shot division,
+blocking, staging and camera height, action and body language, editing style, the
+dramatic build), the acting you expect from each character and how big, how dramatic
+and how cinematic it should be, and your constraints. He offers two or three options
+for the treatment, screenplay and shot breakdown, recommends one, and you choose or
+mix. Type your replies (a blank line sends; `/done` ends). He then writes the
+interview record and a creative agreement into the production's `interviews/`
+folder, and every later phase works from that agreement.
 
 ```bash
 crew run koharu-ep05 development --attach my-draft.md

@@ -23,6 +23,9 @@ from anthropic.types.beta.session_create_params import Resource
 from anthropic.types.beta.sessions.beta_managed_agents_user_define_outcome_event_params import (
     BetaManagedAgentsUserDefineOutcomeEventParams,
 )
+from anthropic.types.beta.sessions.beta_managed_agents_user_message_event_params import (
+    BetaManagedAgentsUserMessageEventParams,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 LOCK_FILE = ROOT / "claude-lock.json"
@@ -332,7 +335,8 @@ def cmd_run(client: anthropic.Anthropic, args: argparse.Namespace) -> None:
     store_path = f"/mnt/memory/{project['store_name']}/"
     scene = f"{args.scene:02d}" if args.scene is not None else ""
     description = PHASE_BRIEFS[phase].format(store=store_path, scene=scene)
-    description += f"\n\nProduction store: {store_path}"
+    description += (f"\n\nProduction store: {store_path}. Start from the creative agreements "
+                    f"in {store_path}interviews/; they outrank defaults.")
     if args.note:
         description += f"\n\nNote from the producer: {args.note}"
     rubric = (RUBRICS / RUBRIC_FILES[phase]).read_text().replace("NN", scene or "NN")
@@ -368,6 +372,83 @@ def cmd_run(client: anthropic.Anthropic, args: argparse.Namespace) -> None:
     }
     SessionRunner(client, session.id, verbose=args.verbose).run(outcome)
     download_outputs(client, project, session.id, phase, scene)
+
+
+INTERVIEW_BRIEF = (
+    "PHASE: INTERVIEW{about}. Before the crew starts work, interview the producer "
+    "(the person typing to you) as your system prompt's interview section describes. "
+    "Read {store}brief.md, {store}interviews/ and any files in "
+    "/mnt/session/uploads/inputs/ and /mnt/session/uploads/references/ first, so you "
+    "never ask what they already told you. Lead with how you are looking at it, then "
+    "ask a few questions at a time. Production store: {store}"
+)
+
+WRAP_UP = (
+    "That's all for now. Write the interview record and the creative agreement as your "
+    "system prompt's interview section describes, tell me where they are, and list "
+    "anything still open."
+)
+
+
+def user_message(text: str) -> BetaManagedAgentsUserMessageEventParams:
+    return {"type": "user.message", "content": [{"type": "text", "text": text}]}
+
+
+def read_reply() -> str | None:
+    """Read a multi-line reply. A blank line sends it; /done ends the interview."""
+    print("\nYou (blank line to send, /done to finish):")
+    lines: list[str] = []
+    while True:
+        try:
+            line = input()
+        except EOFError:
+            return None
+        if line.strip() == "/done":
+            return None
+        if not line.strip() and lines:
+            return "\n".join(lines)
+        if line.strip():
+            lines.append(line)
+
+
+def cmd_interview(client: anthropic.Anthropic, args: argparse.Namespace) -> None:
+    """Talk with the Director before a script, episode or scene goes into production."""
+    if not sys.stdin.isatty():
+        die("the interview is a conversation: run it in a terminal")
+    project = load_project(args.slug)
+    ids = lock_ids()
+    resources = build_resources(client, project, ids, [Path(p) for p in args.attach or []], [])
+    store_path = f"/mnt/memory/{project['store_name']}/"
+    about = f" ABOUT {args.about.upper()}" if args.about else ""
+    title = f"{project['title']}: interview" + (f" ({args.about})" if args.about else "")
+    budget_usd = args.budget_usd or 25
+    session = client.beta.sessions.create(
+        agent=resource_id(ids, "agents/director.md"),
+        environment_id=resource_id(ids, "environments/studio.yaml"),
+        title=title,
+        resources=resources,
+        async_tools={"type": "enabled"},
+        budget={"type": "limit",
+                "max_list_cost": {"amount": str(int(budget_usd * 100)), "currency": "USD"}},
+        metadata={"production": project["slug"], "phase": "interview",
+                  "scene": args.about or "-"},
+    )
+    project["sessions"].append({
+        "id": session.id, "phase": "interview", "scene": args.about,
+        "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    })
+    save_project(project)
+    print(f"\nSession {session.id}: {title} (budget ${budget_usd})")
+    print("The Director reads what you have given the crew, then talks it through with you.")
+
+    runner = SessionRunner(client, session.id, verbose=True)
+    runner.run(user_message(INTERVIEW_BRIEF.format(about=about, store=store_path)),
+               end_note="", show_cost=False)
+    while (reply := read_reply()) is not None:
+        runner.run(user_message(reply), end_note="", show_cost=False)
+    print("\nWrapping up the interview ...")
+    runner.run(user_message(WRAP_UP), end_note="[Interview recorded.]")
+    download_outputs(client, project, session.id, "interview", "")
 
 
 def cmd_connect(client: anthropic.Anthropic, args: argparse.Namespace) -> None:
@@ -442,8 +523,12 @@ class SessionRunner:
         self.open_runs: dict[str, str] = {}
         self.phase_names: dict[str, str] = {}
         self.approval_lock = threading.Lock()
+        self.end_note = ""
 
-    def run(self, kickoff: BetaManagedAgentsUserDefineOutcomeEventParams) -> None:
+    def run(self, kickoff: BetaManagedAgentsUserDefineOutcomeEventParams
+            | BetaManagedAgentsUserMessageEventParams, end_note: str = "[Phase finished.]",
+            show_cost: bool = True) -> None:
+        self.end_note = end_note
         sent = False
         while True:
             try:
@@ -462,6 +547,8 @@ class SessionRunner:
             except anthropic.APIConnectionError:
                 print("[connection lost, reconnecting]")
             time.sleep(1)
+        if not show_cost:
+            return
         session = self.client.beta.sessions.retrieve(self.sid)
         if session.usage and session.usage.list_cost:
             print(f"\nSession cost so far (list price): "
@@ -528,7 +615,8 @@ class SessionRunner:
                       "Reattach with `crew connect` and send a message to continue.]")
                 return True
             if reason == "end_turn" and not self.open_runs:
-                print("\n[Phase finished.]")
+                if self.end_note:
+                    print(f"\n{self.end_note}")
                 return True
         elif kind == "session.status_terminated":
             print("\n[Session terminated.]")
@@ -587,6 +675,12 @@ def main() -> None:
                      help="Console workspace ID for the trace link")
     run.add_argument("--verbose", action="store_true", help="print messages in full")
 
+    interview = sub.add_parser("interview", help="talk with the Director before work starts")
+    interview.add_argument("slug")
+    interview.add_argument("--about", help="what this interview covers, e.g. 'episode 3' or 'scene 5'")
+    interview.add_argument("--attach", nargs="*", help="your script, treatment, shot list or notes")
+    interview.add_argument("--budget-usd", type=float, help="hard spend cap (default $25)")
+
     for name, helptext in (("connect", "print the command to attach to the latest session"),
                            ("status", "list a production's sessions and their cost")):
         sub.add_parser(name, help=helptext).add_argument("slug")
@@ -611,7 +705,7 @@ def main() -> None:
     if args.command == "ref":
         {"add": cmd_ref_add, "list": cmd_ref_list}[args.ref_command](client, args)
         return
-    commands = {"seed": cmd_seed, "new": cmd_new, "run": cmd_run, "connect": cmd_connect,
+    commands = {"seed": cmd_seed, "new": cmd_new, "run": cmd_run, "interview": cmd_interview, "connect": cmd_connect,
                 "status": cmd_status, "download": cmd_download}
     commands[args.command](client, args)
 

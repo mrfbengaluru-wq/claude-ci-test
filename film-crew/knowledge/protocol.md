@@ -58,6 +58,7 @@ Two memory stores are mounted under `/mnt/memory/` (run `ls /mnt/memory` if unsu
 | Path | Owner | What |
 |---|---|---|
 | `brief.md` | Producer (human) | Logline, format, length, aspect ratio, look, language, budget, generator |
+| `interviews/NN-<topic>.md`, `interviews/NN-<topic>-agreement.md` | Director, with the producer | The producer interview before each script, episode or scene, and the creative agreement it produced. Every department reads the agreements before starting work, and they outrank defaults |
 | `script/screenplay-vNN.md`, `script/CURRENT.md` | Screenwriter | Script versions; `CURRENT.md` names the locked version |
 | `treatment/` | Associate Director | Director's treatment, scene-by-scene intentions, beat sheet |
 | `research/` | Research | Reference dossiers with sources |
