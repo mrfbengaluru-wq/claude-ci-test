@@ -411,11 +411,42 @@ def read_reply() -> str | None:
             lines.append(line)
 
 
+def latest_interview(project: dict) -> str:
+    for entry in reversed(project["sessions"]):
+        if entry["phase"] == "interview":
+            return entry["id"]
+    die(f"no interview yet: start one with `crew interview {project['slug']}`")
+    return ""  # unreachable
+
+
 def cmd_interview(client: anthropic.Anthropic, args: argparse.Namespace) -> None:
-    """Talk with the Director before a script, episode or scene goes into production."""
-    if not sys.stdin.isatty():
-        die("the interview is a conversation: run it in a terminal")
+    """Talk with the Director before a script, episode or scene goes into production.
+
+    In a terminal it is one live conversation. From a chat (or anywhere without a
+    terminal), each call is one turn: start it, then pass each reply with --say or
+    --say-file, and finish with --done.
+    """
     project = load_project(args.slug)
+    reply = args.say
+    if args.say_file:
+        reply = Path(args.say_file).read_text()
+
+    # A turn in an interview that is already running.
+    if reply or args.done:
+        sid = latest_interview(project)
+        runner = SessionRunner(client, sid, verbose=True)
+        runner.prime()
+        if args.done:
+            print("Wrapping up the interview ...")
+            runner.run(user_message(WRAP_UP), end_note="[Interview recorded.]")
+            download_outputs(client, project, sid, "interview", "")
+        else:
+            runner.run(user_message(reply or ""), end_note="", show_cost=False)
+            print(f"\n[Reply with: crew interview {project['slug']} --say \"...\"  "
+                  f"(or --say-file FILE), finish with --done]")
+        return
+
+    # Start a new interview.
     ids = lock_ids()
     resources = build_resources(client, project, ids, [Path(p) for p in args.attach or []], [])
     store_path = f"/mnt/memory/{project['store_name']}/"
@@ -444,8 +475,12 @@ def cmd_interview(client: anthropic.Anthropic, args: argparse.Namespace) -> None
     runner = SessionRunner(client, session.id, verbose=True)
     runner.run(user_message(INTERVIEW_BRIEF.format(about=about, store=store_path)),
                end_note="", show_cost=False)
-    while (reply := read_reply()) is not None:
-        runner.run(user_message(reply), end_note="", show_cost=False)
+    if not sys.stdin.isatty() or args.turns:
+        print(f"\n[Reply with: crew interview {project['slug']} --say \"...\"  "
+              f"(or --say-file FILE), finish with --done]")
+        return
+    while (text := read_reply()) is not None:
+        runner.run(user_message(text), end_note="", show_cost=False)
     print("\nWrapping up the interview ...")
     runner.run(user_message(WRAP_UP), end_note="[Interview recorded.]")
     download_outputs(client, project, session.id, "interview", "")
@@ -524,6 +559,11 @@ class SessionRunner:
         self.phase_names: dict[str, str] = {}
         self.approval_lock = threading.Lock()
         self.end_note = ""
+
+    def prime(self) -> None:
+        """Mark every event already in the session as seen, to resume a conversation."""
+        for event in self.client.beta.sessions.events.list(self.sid):
+            self.seen.add(event.id)
 
     def run(self, kickoff: BetaManagedAgentsUserDefineOutcomeEventParams
             | BetaManagedAgentsUserMessageEventParams, end_note: str = "[Phase finished.]",
@@ -680,6 +720,12 @@ def main() -> None:
     interview.add_argument("--about", help="what this interview covers, e.g. 'episode 3' or 'scene 5'")
     interview.add_argument("--attach", nargs="*", help="your script, treatment, shot list or notes")
     interview.add_argument("--budget-usd", type=float, help="hard spend cap (default $25)")
+    interview.add_argument("--turns", action="store_true",
+                           help="start the interview one turn at a time (for use from a chat)")
+    turn = interview.add_mutually_exclusive_group()
+    turn.add_argument("--say", help="your reply in the latest interview")
+    turn.add_argument("--say-file", help="a file holding your reply (for long answers)")
+    turn.add_argument("--done", action="store_true", help="finish the latest interview")
 
     for name, helptext in (("connect", "print the command to attach to the latest session"),
                            ("status", "list a production's sessions and their cost")):

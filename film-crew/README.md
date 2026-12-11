@@ -218,6 +218,40 @@ from for its own camera angle, and each clip states exactly where the previous o
 ended and where it ends. When you learn a new limit before the crew does, edit
 `knowledge/generators.md` and run `crew seed`.
 
+## Using the crew from another chat
+
+**Your own terminal** gives the full experience, including the live interview (see
+Setup).
+
+**A Claude Code chat** on this repository can run everything for you. Ask it to read
+this README and run a phase. The chat needs a credential for the Anthropic API: in a
+cloud session Claude asks for one through a secure form, so never paste a key into
+the chat. Because a chat has no terminal for you to type into, the interview runs
+one turn at a time there. Claude starts it, shows you the Director's message, and
+passes each of your replies on:
+
+```bash
+crew interview koharu-ep05 --about "episode 5" --attach ep05-script.md --turns
+```
+
+```bash
+crew interview koharu-ep05 --say "Shekar stays close to Vikram; keep it an 8 out of 10."
+```
+
+```bash
+crew interview koharu-ep05 --done
+```
+
+For long answers, write them to a file and use `--say-file`. Commit
+`claude-lock.json` after `ant apply`, so every chat uses the same agents.
+
+**A regular claude.ai chat** can't run the crew, but it can write prompts to the same
+standard. Create a Project and add as Project knowledge: `knowledge/prompt-template.md`,
+`knowledge/house-style-micro-drama.md`, `knowledge/realism.md`,
+`knowledge/protocol.md`, `knowledge/generators.md`, `knowledge/seedance.md` and
+`agents/director.md`. There is no crew, no clearance gates and no memory between
+chats in that mode.
+
 ## Settings worth knowing
 
 - **Models.** Every head, gate and the Director run on Claude Opus 5.5 at `high`
