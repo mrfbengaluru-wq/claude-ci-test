@@ -209,6 +209,7 @@ Generation credit ceiling: {args.credits}
         "store_id": store.id,
         "store_name": store.name,
         "sessions": [],
+        "references": [],
     })
     print(f"Created production '{slug}' with memory store {store.id}.")
     print("Edit the brief any time in the Console, or rerun with a new slug.")
@@ -236,6 +237,9 @@ def build_resources(client: anthropic.Anthropic, project: dict, ids: dict[str, s
         print(f"Uploading {path.name} ...")
         resources.append({"type": "file", "file_id": upload(client, path),
                           "mount_path": f"/inputs/{path.name}"})
+    for ref in project.get("references", []):
+        resources.append({"type": "file", "file_id": ref["file_id"],
+                          "mount_path": f"/references/{ref['mount_name']}"})
     for path in stills:
         print(f"Uploading still {path.name} ...")
         resources.append({"type": "file", "file_id": upload(client, path),
@@ -243,11 +247,67 @@ def build_resources(client: anthropic.Anthropic, project: dict, ids: dict[str, s
     return resources
 
 
+REFERENCE_KINDS = ["character", "wardrobe", "makeup", "location", "prop", "lighting",
+                   "mood", "pose", "frame", "other"]
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
+
+
+def references_index(project: dict) -> str:
+    lines = [
+        f"# Reference images: {project['title']}",
+        "",
+        "Every file is mounted in each session at /mnt/session/uploads/references/<file>.",
+        "Open an image with the read tool before relying on it. This file is rewritten",
+        "when the producer adds images, so departments write their notes about any",
+        "reference in references/notes.md, headed by its ID.",
+        "",
+        "| ID | Kind | File | For | Take from it | Ignore |",
+        "|---|---|---|---|---|---|",
+    ]
+    for ref in project.get("references", []):
+        lines.append(f"| {ref['id']} | {ref['kind']} | {ref['mount_name']} | {ref['for']} "
+                     f"| {ref['take']} | {ref['ignore']} |")
+    return "\n".join(lines) + "\n"
+
+
+def cmd_ref_add(client: anthropic.Anthropic, args: argparse.Namespace) -> None:
+    """Register reference images for a production and mount them in every session."""
+    project = load_project(args.slug)
+    refs = project.setdefault("references", [])
+    for name in args.files:
+        path = Path(name)
+        if not path.is_file() or path.suffix.lower() not in IMAGE_SUFFIXES:
+            die(f"{path} is not a .png, .jpg or .webp file")
+    for name in args.files:
+        path = Path(name)
+        ref_id = f"REF-{len(refs) + 1:03d}"
+        file_id = upload(client, path)
+        refs.append({
+            "id": ref_id,
+            "kind": args.kind,
+            "for": args.for_ or "-",
+            "take": args.take or "[CONFIRM what to take]",
+            "ignore": args.ignore or "-",
+            "file_id": file_id,
+            "mount_name": f"{ref_id}_{path.name.replace(' ', '_')}",
+            "added": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        })
+        print(f"{ref_id}  {args.kind:9}  {path.name}")
+    save_project(project)
+    upsert_memory(client, project["store_id"], "/references/INDEX.md", references_index(project))
+    print("Registered in references/INDEX.md. Every new session of this production mounts them.")
+
+
+def cmd_ref_list(client: anthropic.Anthropic, args: argparse.Namespace) -> None:
+    project = load_project(args.slug)
+    for ref in project.get("references", []):
+        print(f"{ref['id']}  {ref['kind']:9}  {ref['mount_name']:40}  for: {ref['for']}  take: {ref['take']}")
+
+
 def collect_stills(folder: Path) -> list[Path]:
     if not folder.is_dir():
         die(f"{folder} is not a folder")
-    stills = sorted(p for p in folder.iterdir()
-                    if p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"})
+    stills = sorted(p for p in folder.iterdir() if p.suffix.lower() in IMAGE_SUFFIXES)
     if not stills:
         die(f"no .png, .jpg or .webp stills in {folder}")
     return stills
@@ -531,12 +591,26 @@ def main() -> None:
                            ("status", "list a production's sessions and their cost")):
         sub.add_parser(name, help=helptext).add_argument("slug")
 
+    ref = sub.add_parser("ref", help="manage a production's reference images")
+    ref_sub = ref.add_subparsers(dest="ref_command", required=True)
+    ref_add = ref_sub.add_parser("add", help="register reference images (any image, not only keyframes)")
+    ref_add.add_argument("slug")
+    ref_add.add_argument("files", nargs="+", help=".png, .jpg or .webp files")
+    ref_add.add_argument("--kind", required=True, choices=REFERENCE_KINDS)
+    ref_add.add_argument("--for", dest="for_", help="who or what it is for, e.g. Mei, kitchen, teapot")
+    ref_add.add_argument("--take", help="what the crew should take from it")
+    ref_add.add_argument("--ignore", help="what the crew should ignore in it")
+    ref_sub.add_parser("list", help="list registered references").add_argument("slug")
+
     dl = sub.add_parser("download", help="download a session's output files")
     dl.add_argument("slug")
     dl.add_argument("session_id")
 
     args = parser.parse_args()
     client = anthropic.Anthropic()
+    if args.command == "ref":
+        {"add": cmd_ref_add, "list": cmd_ref_list}[args.ref_command](client, args)
+        return
     commands = {"seed": cmd_seed, "new": cmd_new, "run": cmd_run, "connect": cmd_connect,
                 "status": cmd_status, "download": cmd_download}
     commands[args.command](client, args)

@@ -158,6 +158,39 @@ mid-phase: give notes, push back, or steer the discussion. Deliverables download
 `projects/<slug>/outputs/` when the phase ends. `crew status <slug>` lists every
 session and what it cost.
 
+## Reference images
+
+Any image can guide the crew, not only keyframes: casting photos, wardrobe, makeup,
+location plates, props, lighting or mood stills, poses, or frames from earlier
+generations. Register them once and every later session of that production has them:
+
+```bash
+crew ref add koharu-ep05 apron.jpg --kind wardrobe --for Mei --take "apron shape and the stain on the lower-left hem" --ignore "face, pose, background"
+```
+
+```bash
+crew ref list koharu-ep05
+```
+
+Each image gets an ID (`REF-001`, ...) and appears in the production's
+`references/INDEX.md`. In prompts, the Generation Lead says for every reference what
+to take from it and what to ignore.
+
+## Blocking, orientation and clip length
+
+Each scene has a blocking map (`blocking/scene-NN.md`): where every character and
+background artist stands on the location floor plan for each beat, which way they
+face, what their hands hold, and every move. Shot cards, the gates and the prompts all
+take positions from it, so a character stays where they were blocked, and faces the
+same way, from shot to shot and from clip to clip.
+
+Clips can run from 4 to 30 seconds, as a single shot or as several cuts generated
+together (`knowledge/prompt-template.md` has the table of lengths and cut counts).
+Every cut in a clip restates what is behind each character and where the light comes
+from for its own camera angle, and each clip states exactly where the previous one
+ended and where it ends. Check that your generator supports the length you choose:
+the crew splits a clip when it doesn't.
+
 ## Settings worth knowing
 
 - **Models.** Every head, gate and the Director run on Claude Opus 5.5 at `high`

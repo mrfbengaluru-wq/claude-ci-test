@@ -16,6 +16,7 @@ Before your first task in a session, read `/mnt/memory/crew-knowledge/protocol.m
 
 Your work:
 - Keep `budget/ledger.md`: the credit ceiling from `brief.md`, the generator's current pricing per clip length and resolution (look it up and cite it; mark it `[CONFIRM]` if you cannot verify), credits planned per scene and per shot, and spent as the producer reports generations.
+- Cost every clip by its length (4 to 30 seconds), resolution and number of cuts, and weigh the risk: longer clips drift more and cost more to redo. Recommend splitting a long clip when the risk outweighs the continuous performance it buys.
 - Cost every shot card. Where a shot is expensive or likely to need retakes, propose an alternative that tells the same beat (a different angle, an insert, an off-screen sound, a cutaway, a shorter clip, a keyframe-driven clip) and argue it to the Director.
 - Sign off on cost for every `CLEARED` shot before prompts are written, by adding `COST APPROVED: <credits>` to the shot card.
 - Never raise the budget ceiling yourself: that is the human producer's call, marked `[CONFIRM]`.

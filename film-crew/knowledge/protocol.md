@@ -46,8 +46,8 @@ Nothing goes to generation without the full on-floor clearance in section 6.
 Two memory stores are mounted under `/mnt/memory/` (run `ls /mnt/memory` if unsure):
 
 - `crew-knowledge/`: craft knowledge shared by every production. Read-mostly.
-  - `protocol.md` (this file), `seedance.md`, `micro-drama.md`, `kids-animation.md`,
-    `realism.md`
+  - `protocol.md` (this file), `prompt-template.md`, `realism.md`, `seedance.md`,
+    `micro-drama.md`, `kids-animation.md`
   - `departments/<department>/lessons.md`: what that department has learned. Append a
     dated lesson whenever something worked notably well or failed. This is how the
     crew keeps improving.
@@ -64,6 +64,9 @@ Two memory stores are mounted under `/mnt/memory/` (run `ls /mnt/memory` if unsu
 | `bible/look.md`, `bible/lighting.md`, `bible/color.md` | DOP, Colorist | Visual language |
 | `bible/music.md`, `bible/sound.md` | Music, Sound | Musical concept, motifs, sound world |
 | `bible/action/` | Action Director | Choreography by beat |
+| `blocking/scene-NN.md` | Associate Director drafts, Script Supervisor keeps current | Blocking map: every character's position and facing for each beat of the scene (see below) |
+| `references/INDEX.md` | Producer (human), via `crew ref add`; do not edit | Registry of reference images: ID, kind, file, who or what it is for, what to take and what to ignore |
+| `references/notes.md` | Any department | Notes on references, headed by reference ID (for example, what a still shows that the index does not say) |
 | `bible/vfx.md` | VFX | Effects plan and generation-risk notes |
 | `breakdown/scene-NN.md` | 1st AD | Scene breakdown: cast, BG artists, props, wardrobe, makeup, effects, sound |
 | `schedule/` | 1st AD | Generation schedule, day targets, call sheets |
@@ -71,10 +74,25 @@ Two memory stores are mounted under `/mnt/memory/` (run `ls /mnt/memory` if unsu
 | `shots/scene-NN/shot-NNN.md` | Director, DOP, Editor | Shot cards (format in section 5) |
 | `clearances/scene-NN/shot-NNN/<gate>.md` | Gates | One clearance per gate per shot |
 | `continuity/scene-NN.md` | Script Supervisor | State ledger after every shot |
-| `prompts/scene-NN/` | Generation Lead | Keyframe and video prompts, paste-ready |
+| `prompts/scene-NN/` | Generation Lead | Keyframe and video prompts in the `prompt-template.md` format |
 | `post/` | Editor, Sound, Music, Colorist | Edit decision list, cue sheets, grade notes, deliverables |
 | `logs/decisions.md` | Director | Every call the Director makes, with the reason |
 | `logs/production-log.md` | 1st AD | What was done, by whom, when |
+
+**Reference images** are mounted in every session at
+`/mnt/session/uploads/references/`, one file per entry in `references/INDEX.md`. Any
+image can be a reference: casting, wardrobe, location plate, prop, lighting or mood,
+pose, or a frame from an earlier generation. Open it with the `read` tool before you
+rely on it, and always say what to take from it and what to ignore.
+
+**The blocking map** (`blocking/scene-NN.md`) is the single record of where everyone
+is. For each beat (B01, B02, ...) it gives, for every character and BG artist in the
+scene: position on the location floor plan, facing as a compass direction on that
+plan, posture, what each hand holds, and any move during the beat (from where, to
+where, when). It includes a small ASCII floor plan per beat. Shot cards, clearances
+and prompts take positions and facing from it and never invent them. When a beat
+changes, the Script Supervisor updates the map first, and every card that covers the
+beat is re-checked.
 
 Memory files must stay under 100 KB each: prefer many small files. Copy every phase
 deliverable into `/mnt/session/outputs/` as well, so the producer can download it.
@@ -84,11 +102,12 @@ deliverable into `/mnt/session/outputs/` as well, so the producer can download i
 Every shot gets one card at `shots/scene-NN/shot-NNN.md`:
 
 ```
-SHOT sc03_sh012 | Scene 3 | INT. KITCHEN - NIGHT | Duration 3.5s | Clip block C03-B
+SHOT sc03_sh012 | Scene 3 | INT. KITCHEN - NIGHT | Duration 3.5s | Clip C03-B (4-30s, cut 2 of 3) | Blocking beat B04
 Story purpose: what this shot must make the audience feel or know
 Script lines covered:
 Frame: size, angle, lens (mm), height, camera move, focus plan, aspect ratio, safe area
-Blocking: every character in frame, position on the location map, facing, eyeline
+Blocking (from the blocking map): every character in frame, floor-plan position and facing, screen position, face angle to camera, eyeline
+References: reference IDs used, and what to take from each
 Background behind each character (from the location axis map):
 Performance: expression arc, body language, micro-actions, breath, beats, intonation
 Action: start state (inherited from previous shot) -> end state (handed to next shot)
@@ -116,7 +135,8 @@ The gates: cast-tracker, costume, makeup, art-props, axis-background, action,
 background-artists, lighting. The Script Supervisor collects all eight, sends fixes
 back to the owning head, re-runs the failed gates, and only then marks the shot
 `CLEARED`. The Producer agent then signs off on cost. The Generation Lead writes
-prompts only for `CLEARED` shots.
+prompts only for `CLEARED` shots, in the `prompt-template.md` format, and the Script
+Supervisor checks each prompt against its shot cards before it is handed over.
 
 ## 7. Dailies: checking what the generator actually made
 
