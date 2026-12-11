@@ -46,7 +46,8 @@ Nothing goes to generation without the full on-floor clearance in section 6.
 Two memory stores are mounted under `/mnt/memory/` (run `ls /mnt/memory` if unsure):
 
 - `crew-knowledge/`: craft knowledge shared by every production. Read-mostly.
-  - `protocol.md` (this file), `prompt-template.md`, `realism.md`, `seedance.md`,
+  - `protocol.md` (this file), `prompt-template.md`, `generators.md` (what each
+    video generator can do now), `realism.md`, `seedance.md`,
     `micro-drama.md`, `kids-animation.md`
   - `departments/<department>/lessons.md`: what that department has learned. Append a
     dated lesson whenever something worked notably well or failed. This is how the
@@ -102,7 +103,7 @@ deliverable into `/mnt/session/outputs/` as well, so the producer can download i
 Every shot gets one card at `shots/scene-NN/shot-NNN.md`:
 
 ```
-SHOT sc03_sh012 | Scene 3 | INT. KITCHEN - NIGHT | Duration 3.5s | Clip C03-B (4-30s, cut 2 of 3) | Blocking beat B04
+SHOT sc03_sh012 | Scene 3 | INT. KITCHEN - NIGHT | Duration 3.5s | Clip C03-B (cut 2 of 3) | Blocking beat B04
 Story purpose: what this shot must make the audience feel or know
 Script lines covered:
 Frame: size, angle, lens (mm), height, camera move, focus plan, aspect ratio, safe area

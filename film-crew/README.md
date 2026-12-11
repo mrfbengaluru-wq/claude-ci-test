@@ -184,12 +184,18 @@ face, what their hands hold, and every move. Shot cards, the gates and the promp
 take positions from it, so a character stays where they were blocked, and faces the
 same way, from shot to shot and from clip to clip.
 
-Clips can run from 4 to 30 seconds, as a single shot or as several cuts generated
-together (`knowledge/prompt-template.md` has the table of lengths and cut counts).
+Clips can run from 4 seconds up to the generator's maximum (30 seconds with up to
+about 30 reference images on Seedance 2.5, 45 seconds on Wan), as a single shot or as
+several cuts generated together. `knowledge/prompt-template.md` has the table of
+lengths and cut counts, and `knowledge/generators.md` records what each generator can
+do. The Generation Lead and Producer check the generators' official pages at the start
+of every on-the-floor and dailies session and update that file, and the Generation
+Lead can choose a different generator for a clip when it suits the shot better (with
+the Director's approval).
 Every cut in a clip restates what is behind each character and where the light comes
 from for its own camera angle, and each clip states exactly where the previous one
-ended and where it ends. Check that your generator supports the length you choose:
-the crew splits a clip when it doesn't.
+ended and where it ends. When you learn a new limit before the crew does, edit
+`knowledge/generators.md` and run `crew seed`.
 
 ## Settings worth knowing
 

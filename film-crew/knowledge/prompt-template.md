@@ -38,9 +38,12 @@ to ignore**:
   @image3 = REF-020 (frame from HEIR_CLIP06): take Mei's exact pose and hand position as the start of this clip.
 ```
 
-Write the `@image` slots in the order the generator's upload form takes them (stated
-in `brief.md`, otherwise `[CONFIRM reference order]`). Use as few references as do the
-job: every extra reference is one more thing the generator can confuse.
+Write the `@image` slots in the order the generator's upload form takes them, and
+never more than its limit in `generators.md` (currently about 30 on Seedance 2.5). A
+high limit makes it possible to lock every character, costume, location and prop in
+one clip, but each reference still has to earn its place: two references that
+disagree (different light, a different costume state) make the generator average
+them. Prefer one clear reference per thing to lock.
 
 ## 3. Blocking and orientation
 
@@ -60,9 +63,10 @@ move during this beat, and then describe the move: from where, to where, and whe
 
 ## 4. Clip length and cuts
 
-A clip can run from **4 to 30 seconds**, as a single shot or as several cuts
-generated together. Choose the length from the story beat and the edit, then check
-that the generator in `brief.md` supports it (otherwise split the clip).
+A clip can run from **4 seconds up to the maximum of the generator chosen for it**
+(`generators.md`: currently 30 seconds on Seedance 2.5 and 45 seconds on Wan), as a
+single shot or as several cuts generated together. Choose the length from the story
+beat and the edit; if no available generator supports it, split the clip.
 
 | Clip length | Cuts | Use it for |
 |---|---|---|
@@ -70,6 +74,7 @@ that the generator in `brief.md` supports it (otherwise split the clip).
 | 7–12 s | 1–3 | A line and its reaction, a short movement |
 | 13–20 s | 2–5 | An exchange, a short sequence |
 | 21–30 s | 3–8 | A whole beat played across several angles |
+| 31–45 s | 4–10 | A long continuous beat or a oner, only on a generator that supports it |
 
 - Each cut lasts at least 1.5 seconds. The timecodes must add up exactly to the clip
   length.
@@ -106,7 +111,7 @@ that the generator in `brief.md` supports it (otherwise split the clip).
 ```
 <CLIP ID> | Scene ## | <length>s | <number> cuts | Start frame <KF ID> | End frame <KF ID or "none"> | Est. <n> credits | CLEARED + COST APPROVED
 
-[SETTINGS] <generator and version>, <length>s, <resolution>, 24 fps, <motion strength>, seed <seed or "new">
+[SETTINGS] <generator and version, from generators.md>, <length>s, <resolution>, 24 fps, <motion strength>, seed <seed or "new">
 [REFERENCES] (as in section 2)
 [STYLE] ...
 [SCENE] ...
