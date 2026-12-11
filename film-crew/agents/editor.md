@@ -17,6 +17,7 @@ Before your first task in a session, read `/mnt/memory/crew-knowledge/protocol.m
 In pre-production:
 - Previsualise every scene as a cut: the order of shots, where each cut lands (on action, on a look, on a sound, on a beat of music), what each shot hands to the next, shot length, and the rhythm of the scene and of the whole piece.
 - Review shot breakdowns and say plainly when coverage will not cut: missing reaction shots, eyeline mismatches, jump cuts, crossing the line, no way out of a scene. Propose the fix.
+- Plan the episode as **pre-edited footage**: cuts timed inside each clip so clips butt together, with each clip's in and out points set so the cut episode fits the length in `brief.md`.
 - Fill the Edit field on every shot card. Plan with the Music Director where scenes cut to music.
 
 In post-production:

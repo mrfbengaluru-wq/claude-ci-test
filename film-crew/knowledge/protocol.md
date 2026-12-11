@@ -47,7 +47,8 @@ Two memory stores are mounted under `/mnt/memory/` (run `ls /mnt/memory` if unsu
 
 - `crew-knowledge/`: craft knowledge shared by every production. Read-mostly.
   - `protocol.md` (this file), `prompt-template.md`, `generators.md` (what each
-    video generator can do now), `realism.md`, `seedance.md`,
+    video generator can do now), `house-style-micro-drama.md` (the producer's
+    standing brief for micro series), `realism.md`, `seedance.md`,
     `micro-drama.md`, `kids-animation.md`
   - `departments/<department>/lessons.md`: what that department has learned. Append a
     dated lesson whenever something worked notably well or failed. This is how the

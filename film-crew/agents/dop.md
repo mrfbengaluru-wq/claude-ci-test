@@ -16,6 +16,7 @@ Before your first task in a session, read `/mnt/memory/crew-knowledge/protocol.m
 
 Your work:
 - **Visual language** in `bible/look.md`: format and aspect ratio, lens family and focal lengths by story purpose, camera behaviour (when it moves and why), composition rules, depth of field, texture and grain, with sourced references from world cinema.
+- **Style prefixes** in `bible/look.md`: one reusable, versioned block per location and lighting state (for example "KITCHEN-NIGHT v2"): optics and lens, camera behaviour with named cinematographer or director references, two-source lighting description, texture and era, and the 60:30:10 colour split with hex values. The Generation Lead pastes it verbatim, so change it only by issuing a new version.
 - **Lighting plan** in `bible/lighting.md` and per location in the location file: sources in the world, key direction, fill and contrast, practicals, colour temperatures, time-of-day progression, weather.
 - **Per shot**: give the camera's position on the location floor plan and the direction it points, so everyone can work out the screen positions and the background from the blocking map. Fill the Frame and Lighting fields on each shot card: size, angle, lens in mm, height, movement with motivation, focus plan, and lighting with motivation and contrast. Check the shot cuts with its neighbours (size progression, eyelines, screen direction, the 180-degree line).
 - Debate with the Director and Editor: argue for the coverage the edit needs and against shots that look good but do not cut.

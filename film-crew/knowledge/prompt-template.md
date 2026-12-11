@@ -108,34 +108,58 @@ beat and the edit; if no available generator supports it, split the clip.
 
 ## 6. Video clip prompt
 
+Sections in this order. Every lock is stated positively ("the door stays CLOSED to
+the last frame"), in capitals where it must not drift, with exact counts and sides.
+
 ```
 <CLIP ID> | Scene ## | <length>s | <number> cuts | Start frame <KF ID> | End frame <KF ID or "none"> | Est. <n> credits | CLEARED + COST APPROVED
 
 [SETTINGS] <generator and version, from generators.md>, <length>s, <resolution>, 24 fps, <motion strength>, seed <seed or "new">
-[REFERENCES] (as in section 2)
-[STYLE] ...
-[SCENE] ...
-[CONTINUES FROM] <the previous clip's end state: who is where, facing which way, what each hand is doing, the expression, the last line spoken>
-[CAST IN FRAME] every character who appears in any cut, from the blocking map, with backup description, floor-plan position and facing (on-screen detail goes in each cut)
-[VOICES] @<Char>: <pitch, accent, texture, pace; voice reference ID if the generator takes one>
-[WARDROBE] ... [MAKEUP] ... [PROP LOCK] ...
+[SCENE CONTEXT] 2-4 sentences: where we are in the story, what just happened, what this clip must make the audience feel, the genre and tone.
+[FORMAT MODE] e.g. "PRE-EDITED FOOTAGE, 3 shots, HARD CUTS only, real-time, no slow motion, no music. Every shot opens with its subject already in frame. Each shot has exactly one camera movement as written."
+[REFERENCES] one line each: @slot = REF-ID (kind): what to take; what to IGNORE (section 2)
+[STYLE PREFIX] the location's reusable style block, pasted verbatim from bible/look.md (versioned, e.g. "KITCHEN-NIGHT v3"): optics, camera behaviour with named references, lighting, texture, era
+[COLOUR] dominant ~60% / secondary ~30% / accent ~10%, plus the scene's hex values
+[PERIOD] year and what must not appear (e.g. "~2011, nothing modern, no smartphones"); spelling (British or American)
+[CONTINUES FROM] the previous clip's end state: who is where, facing which way, what each hand is doing, the expression, the last line spoken
+[CAST IN FRAME] every character who appears in any cut: @tag, backup description, floor-plan position and compass facing; which cuts each appears in; OFF-SCREEN characters named with where they are ("OLI just LEFT of lens, never seen, never heard in shot 2")
+[START POSE LOCK] frame 1, held: each character's exact posture, contact points (which shoulder against which wall), hands, head turn, eye direction
+[POSITION LOCK] relative distances that must hold ("about THREE STEPS in front of the fire extinguisher")
+[STATE TIMELINE] every object or set element that changes, and when ("door WIDE OPEN at the start; Heavy 2 swings it SHUT at 6s; CLOSED to the last frame")
+[CONTACT] the only physical contacts allowed, and that nothing else touches
+[COUNTS] anything with a number (exactly four bills, five handoffs, two prints)
+[WARDROBE] ... [MAKEUP] ... [PROP LOCK] ... (print and logo positions included: "small SECURITY print on the LEFT chest")
+[VOICES] per speaking character, the locked voice identity pasted VERBATIM from bible/characters/<name>.md, then a per-line performance overlay
+[EYELINES] where each character looks during each line ("just LEFT of lens, never into the glass, never drifting mid-line")
 
-CUT 1 (0–Xs): <size, angle, lens, camera position and direction, move and its speed>
+SHOT 1 (0.0–Xs): <SIZE, angle, lens mm and ~FOV degrees, camera height, camera position and direction, movement with speed and motivation>
+  FRAMING LOCK: <what the framing must and must not do: "stays medium, no push-in"> + centre-third rule for vertical
   IN FRAME: <each character: screen position, face angle to camera, eyeline>
-  BG: <what the axis map shows behind them from this camera position>
+  BG: <axis map for this camera position>
   LIGHT: <key side and sources for this angle>
-  ACTION: <starts exactly where CONTINUES FROM ends; one main action>
-  PERFORMANCE: <expression arc, body language, breath, blinks, micro-actions>
-  DIALOGUE: @<Char> says "<line>" (<intonation>, <language>; on camera or off camera)
-  SOUND: <Foley and ambience for this cut>
-CUT 2 (X–Ys): same fields for the new angle
+  TIMING: second-by-second beats, e.g.
+    0.0–2.0 <action + performance>
+    2.0–4.5 @Char: "<line>" (<delivery>) — <listener reaction>
+    4.5–5.0 <pause / breath / silence>
+  SOUND: <Foley, ambience and how it changes (clearer through the open door, duller once it shuts)>
+HARD CUT.
+SHOT 2 (X–Ys): same fields
 ...
-[ENDS ON] <the end state handed to the next clip: positions, facing, hands, expression, props>
-[MUSIC] <cue ID and what it does, or "no music">
-[GRADE] <white balance and contrast to match the rest of the scene; neutral, not stylised>
+[ENDS ON] the end state handed to the next clip
+[LIP RULES] lips move only for each character's own lines; off-screen voices produce no lip movement; one speaker at a time unless overlap is written
+[PHYSICS] weight, contact, momentum, cloth and hair response; "no floaty motion"
+[AUDIO] dialogue, Foley, ambience, room tone, music or "NO music"; no narration, no subtitles
+[GRADE] matches the scene's colour ratio; neutral and gradable
+[QUALITY] sharp where focused, real skin texture, faces 100% true to references, organic camera shake only where asked (no digital warp or jelly), matched grain, no CGI look, no dead stares
+[POSITIVE LOCKS] the clip's non-negotiables restated as a short list: counts, sides, states, who is never seen, the framing lock, the period
 [KEEP CLEAR] no captions, subtitles, watermarks or on-screen text; <watermark corner> kept empty
-[AVOID] <failure modes for this clip, including crossing the line and people moving who should stay put>
 ```
+
+For keyframe stills, a structured block also works well (caption, style, composition,
+scene, cinematography and lighting with a named reference cinematographer, camera and
+lens models, depth of field, grain, physical imperfections, hex palette). Use it when
+the generator responds better to it, and record which form worked in
+`departments/generation/lessons.md`.
 
 ## 7. With every clip prompt
 

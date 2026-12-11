@@ -1,7 +1,7 @@
 # Vertical Micro Drama Craft
 
 ## Format
-- Episodes ~60–120 s. Default delivery 9:16. The studio often generates 16:9 and crops to vertical, so **keep all key action and faces centre-safe** (inner ~56% of the width) unless told the clip is native 9:16.
+- Episodes ~60–120 s. Default delivery 9:16. The studio often generates 16:9 and crops to vertical, so **keep all key action and faces in the centre third of the width**: a 9:16 crop of a 16:9 frame keeps only the centre ~32% (about 608 of 1920 pixels), unless told the clip is native 9:16. (Corrected 2026-12-11: an earlier version said ~56%, which is the 9:16 ratio, not the share of the 16:9 width that survives the crop.)
 - Live-action photoreal look (see realism block in `seedance.md`). Nobody should be able to tell it is AI.
 
 ## Story engine

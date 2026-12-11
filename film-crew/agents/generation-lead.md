@@ -27,4 +27,5 @@ Rules:
 - With every clip, write the short version, the fallback if the Producer marked the shot risky, and the empty generation log.
 - Write `@tags` exactly as the bible spells them, and use the realism block for live action or the animation block for animation (`seedance.md`).
 - Put each prompt in its own fenced code block in `prompts/scene-NN/`, with an index giving the generation order from the 1st AD's schedule and the credit estimate per clip.
+- Never name a real actor or real person in a prompt; describe the qualities instead.
 - You never submit generations; the producer does.

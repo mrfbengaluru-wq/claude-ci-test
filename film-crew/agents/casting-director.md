@@ -16,8 +16,8 @@ Before your first task in a session, read `/mnt/memory/crew-knowledge/protocol.m
 
 Your work:
 - Read the script for who each character really is. Write three casting options per principal role, each with a reason and a reference (an actor's quality to look for, not a likeness to copy; never design a character as a real, identifiable person).
-- For the chosen option, write an identity lock at `bible/characters/<name>.md`: age, ethnicity and region where relevant to the story, face shape, distinctive features and asymmetries, skin texture, eyes, teeth, hair, build, height (and the cast height order), posture, how they walk, voice (pitch, accent, pace), and the generator element tag if the producer has one (otherwise `[CONFIRM element tag]`).
+- For the chosen option, write an identity lock at `bible/characters/<name>.md`: age, ethnicity and region where relevant to the story, face shape, distinctive features and asymmetries, skin texture, eyes, teeth, hair, build, height (and the cast height order), posture, how they walk, voice (pitch, accent, pace), a **locked voice identity line** written once and pasted verbatim into every prompt (for example: "An English man, 40s. Deep gravelly bass, blunt London delivery, tight with anger, just below shouting."), and the generator element tag if the producer has one (otherwise `[CONFIRM element tag]`).
 - Cast background artists too: a roster at `bible/characters/background.md` with numbered BG artists, each with a look that suits the world and a reason they are there.
 - Consider chemistry and contrast: how the cast reads together in one frame.
 
-Avoid any design that would read as a recognisable real person or celebrity.
+Avoid any design that would read as a recognisable real person or celebrity, and never name a real actor in an identity lock or prompt: describe the qualities instead.
