@@ -193,37 +193,73 @@ export const drawArm = (c: Ctx, F: Fig, D: Dress, i: 0 | 1, hand?: Hand) => {
   const h = hand ?? (i === 0 ? F.p.handL : F.p.handR) ?? { kind: "fist" };
   drawHand(c, F, w, norm(sub(w, e)), h, D.hand, fl);
 };
+// a tapered digit along a jointed path (finger, thumb, claw): round tip, open base
+export const digit = (pts: P[], w0: number, w1: number): Shape => {
+  const n = pts.length, Lf: P[] = [], Rt: P[] = [];
+  for (let i = 0; i < n; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], nn = norm(perp(sub(b, a))), w = (w0 + (w1 - w0) * (i / (n - 1))) / 2; Lf.push(add(pts[i], mul(nn, w))); Rt.push(add(pts[i], mul(nn, -w))); }
+  const td = norm(sub(pts[n - 1], pts[n - 2])), tn = perp(td), tip = pts[n - 1];
+  const cap = [add(add(tip, mul(td, w1 * 0.32)), mul(tn, w1 * 0.36)), add(tip, mul(td, w1 * 0.5)), add(add(tip, mul(td, w1 * 0.32)), mul(tn, -w1 * 0.36))];
+  const bd = norm(sub(pts[0], pts[1]));
+  return sm([...Lf, ...cap, ...Rt.reverse(), add(pts[0], mul(bd, w0 * 0.35))], 0.85);
+};
+// a joint path: start, direction, segment lengths, bend per joint (degrees)
+const joints = (p: P, d: P, segs: number[], bend: number): P[] => { const out: P[] = [p]; let q = p, dd = d; for (const l of segs) { q = add(q, mul(dd, l)); out.push(q); dd = rot(dd, bend); } return out; };
+const crease = (c: Ctx, at: P, along: P, w: number, ink: number) => { const n = perp(norm(along)); brush(c, [add(at, mul(n, -w * 0.42)), add(add(at, mul(norm(along), w * 0.08)), mul(n, 0)), add(at, mul(n, w * 0.3))], ink, INK, 0.3, 0.3); };
 export const drawHand = (c: Ctx, F: Fig, w: P, d: P, h: Hand, col: string, fl = 1) => {
-  const u = F.u, r = 0.2 * u * F.bulk * (h.s ?? 1);
   if (h.kind === "none") return;
+  const u = F.u, r = 0.235 * u * F.bulk * (h.s ?? 1), ink = F.L.ink;
   const n = perp(d), sd = (h.turn ?? 1) * fl;
-  if (h.kind === "fist" || h.kind === "grip") {
-    const c0 = add(w, mul(d, r * 1.0)), X = (x: number, y: number): P => add(c0, add(mul(n, x * r), mul(d, y * r)));
-    const box = sm([X(-1.0, -0.9), X(0, -1.05), X(1.0, -0.9), X(1.15, 0.1), X(1.05, 0.85), X(0.5, 1.15), X(-0.2, 1.2), X(-0.9, 1.05), X(-1.15, 0.2)]);
-    part(c, box, col, F.L, { size: r * 1.6, noDots: true });
-    // knuckle row and finger splits, then the thumb wrapped across
-    stroke(c, [X(-0.9, 0.55), X(-0.3, 0.75), X(0.4, 0.75), X(0.95, 0.5)], F.L.ink * 0.6);
-    for (const x of [-0.45, 0.05, 0.55]) stroke(c, [X(x, 0.78), X(x + 0.04, 1.1)], F.L.ink * 0.5);
-    const th = sm([X(-sd * 1.05, -0.35), X(-sd * 0.2, 0.0), X(sd * 0.45, 0.25), X(sd * 0.35, 0.5), X(-sd * 0.4, 0.35), X(-sd * 1.1, 0.1)]);
-    part(c, th, col, F.L, { size: r * 0.7, noDots: true, shade: 0.2 });
-    if (h.kind === "grip") return;
-  } else {
-    const spread = h.spread ?? 1, claw = h.kind === "claw";
-    const palm = sm([add(w, mul(n, -r * 0.85)), add(add(w, mul(n, -r)), mul(d, r * 1.3)), add(add(w, mul(n, r * 0.1)), mul(d, r * 1.6)), add(add(w, mul(n, r * 1.0)), mul(d, r * 1.25)), add(w, mul(n, r * 0.85))]);
-    const fingers: Shape[] = [];
-    if (h.kind === "point") {
-      const base = add(add(w, mul(n, r * 0.2 * sd)), mul(d, r * 1.5)); fingers.push(limb(base, add(base, mul(d, r * 1.9)), r * 0.62, r * 0.48));
-    } else for (let k = 0; k < 4; k++) {
-      const a = (-1.2 + k * 0.8) * 16 * spread, base = add(add(w, mul(n, r * (-0.7 + k * 0.48))), mul(d, r * 1.45)), dd = rot(d, a), l = r * [1.45, 1.75, 1.7, 1.35][k];
-      if (claw) { const mid = add(base, mul(dd, l * 0.55)); fingers.push(limb(base, mid, r * 0.5, r * 0.46)); fingers.push(limb(mid, add(mid, mul(rot(dd, 40 * sd), l * 0.5)), r * 0.46, r * 0.36)); }
-      else fingers.push(limb(base, add(base, mul(dd, l)), r * 0.5, r * 0.4));
+  const X = (x: number, y: number): P => add(w, add(mul(n, x * r), mul(d, y * r)));
+  const P1 = (s: Shape, size: number, sh = 0.26, line = ink * 0.85) => part(c, s, col, F.L, { size, noDots: true, shade: sh, line });
+  if (h.kind === "fist" || h.kind === "grip" || h.kind === "point") {
+    // the back of the hand, then four curled fingers as separate rolls, the thumb locked across them
+    const back = sm([X(-0.82, -0.05), X(0, -0.15), X(0.82, -0.05), X(1.02, 0.55), X(1.0, 1.2), X(0, 1.28), X(-1.0, 1.2), X(-1.02, 0.55)], 0.9);
+    P1(back, r * 1.6, 0.22, ink);
+    for (const x of [-0.45, 0.02, 0.48]) brush(c, [X(x * 0.9, 0.45), X(x, 0.95)], ink * 0.4);
+    const xs = [0.72, 0.24, -0.24, -0.7].map((x) => x * sd), ls = [0.95, 1.02, 0.96, 0.8];
+    for (let k = 3; k >= 0; k--) {
+      if (h.kind === "point" && k === 0) continue;
+      const x = xs[k], y0 = 1.0 + (k === 3 ? 0.05 : 0), y1 = y0 + ls[k];
+      const roll = sm([X(x - 0.26, y0), X(x, y0 - 0.12), X(x + 0.26, y0), X(x + 0.27, y1 - 0.2), X(x + 0.12, y1), X(x - 0.12, y1), X(x - 0.27, y1 - 0.2)], 0.9);
+      part(c, roll, (cc) => { all(cc, col); fillS(cc, pg([X(x - 1, y0 + ls[k] * 0.52), X(x + 1, y0 + ls[k] * 0.52), X(x + 1, y1 + 1), X(x - 1, y1 + 1)]), SHADE, 0.28); }, F.L, { size: r * 0.55, noDots: true, shade: 0.22, line: ink * 0.75 });
+      brush(c, [X(x - 0.2, y0 + ls[k] * 0.5), X(x, y0 + ls[k] * 0.55), X(x + 0.2, y0 + ls[k] * 0.5)], ink * 0.45);
+      fillS(c, sm([X(x - 0.12, y0 + 0.08), X(x, y0 + 0.02), X(x + 0.12, y0 + 0.08), X(x, y0 + 0.14)]), "#fff6dc", 0.55); // knuckle catch-light
     }
-    const thb = add(add(w, mul(n, r * 0.95 * sd)), mul(d, r * 0.5)), thd = rot(d, -50 * sd * spread);
-    fingers.push(limb(thb, add(thb, mul(thd, r * 1.25)), r * 0.58, r * 0.44));
-    for (const f of fingers.slice(0, -1)) part(c, f, col, F.L, { size: r * 0.5, noDots: true, shade: 0.25, line: F.L.ink * 0.8 });
-    part(c, palm, col, F.L, { size: r * 1.5, noDots: true });
-    part(c, fingers[fingers.length - 1], col, F.L, { size: r * 0.5, noDots: true, shade: 0.25, line: F.L.ink * 0.8 });
+    if (h.kind === "point") {
+      const pts = joints(X(xs[0], 1.05), d, [0.75 * r, 0.6 * r, 0.5 * r], -6 * sd);
+      P1(digit(pts, 0.55 * r, 0.42 * r), r * 0.5, 0.25, ink * 0.8);
+      crease(c, pts[1], d, 0.5 * r, ink * 0.4); crease(c, pts[2], d, 0.46 * r, ink * 0.4);
+    }
+    // thumb: thick at the ball, crossing the middle segments of the index and middle fingers
+    const tp = [X(sd * 1.05, 0.55), X(sd * 0.98, 1.2), X(sd * 0.55, 1.55), X(sd * 0.02, 1.62)];
+    P1(digit(tp, 0.72 * r, 0.5 * r), r * 0.6, 0.24, ink * 0.85);
+    fillS(c, sm([X(sd * 0.26, 1.48), X(sd * 0.06, 1.47), X(sd * 0.02, 1.62), X(sd * 0.22, 1.66)]), "#fff6dc", 0.6);
+    crease(c, tp[2], sub(tp[3], tp[2]), 0.55 * r, ink * 0.4);
+    return;
   }
+  const spread = h.spread ?? 1, claw = h.kind === "claw";
+  const bend = claw ? 38 * sd : 5 * sd;
+  const fingers: { pts: P[]; w0: number; w1: number }[] = [];
+  const xs = [0.68, 0.23, -0.23, -0.66].map((x) => x * sd), ys = [1.42, 1.5, 1.46, 1.34], ls = [1.55, 1.75, 1.62, 1.25], ang = [-1.1, -0.35, 0.35, 1.1];
+  for (let k = 0; k < 4; k++) {
+    const dd = rot(d, ang[k] * 15 * spread * sd), l = ls[k] * r;
+    fingers.push({ pts: joints(X(xs[k], ys[k]), dd, [l * 0.46, l * 0.31, l * 0.23], bend), w0: 0.5 * r, w1: 0.36 * r });
+  }
+  for (const f of fingers) {
+    P1(digit(f.pts, f.w0, f.w1), r * 0.5, 0.25, ink * 0.8);
+    crease(c, f.pts[1], sub(f.pts[2], f.pts[0]), f.w0, ink * 0.38); crease(c, f.pts[2], sub(f.pts[3], f.pts[1]), f.w1 * 1.1, ink * 0.34);
+    if (claw) { const t = f.pts[3], td = norm(sub(t, f.pts[2])), tn = perp(td); fillS(c, pg([add(t, mul(tn, f.w1 * 0.4)), add(add(t, mul(td, r * 0.55)), mul(tn, f.w1 * 0.1 * sd)), add(t, mul(tn, -f.w1 * 0.4))]), INK); }
+  }
+  const palm = sm([X(-0.8, 0.0), X(0.8, 0.0), X(1.02, 0.7), X(0.95, 1.42), X(0.35, 1.58), X(-0.3, 1.58), X(-0.92, 1.4), X(-1.0, 0.7)], 0.9);
+  P1(palm, r * 1.5, 0.22, ink);
+  brush(c, [X(sd * 0.62, 1.22), X(sd * 0.28, 0.85), X(sd * 0.3, 0.3)], ink * 0.42);
+  brush(c, [X(-sd * 0.75, 1.08), X(-sd * 0.1, 1.0), X(sd * 0.3, 1.1)], ink * 0.35);
+  // thumb from a fat ball of muscle at the heel of the hand
+  const thd = rot(d, -48 * sd * spread);
+  const tp = joints(X(sd * 0.78, 0.35), thd, [0.6 * r, 0.55 * r, 0.42 * r], claw ? 30 * sd : 8 * sd);
+  P1(digit(tp, 0.74 * r, 0.44 * r), r * 0.6, 0.24, ink * 0.85);
+  crease(c, tp[2], sub(tp[3], tp[1]), 0.5 * r, ink * 0.38);
+  if (claw) { const t = tp[3], td = norm(sub(t, tp[2])), tn = perp(td); fillS(c, pg([add(t, mul(tn, 0.17 * r)), add(t, mul(td, 0.5 * r)), add(t, mul(tn, -0.17 * r))]), INK); }
 };
 export const drawLeg = (c: Ctx, F: Fig, D: Dress, i: 0 | 1) => {
   const u = F.u, b = F.bulk, h = F.hip[i], k = F.kn[i], a = F.an[i], fl = i === 0 ? 1 : -1;
@@ -292,63 +328,119 @@ export const headPts = (F: Fig, jaw = 1, fem = false): P[] => {
 };
 export const headShape = (F: Fig, jaw = 1, fem = false) => sm(headPts(F, jaw, fem), 0.95);
 export const face = (c: Ctx, F: Fig, o: Face, under?: (c: Ctx) => void, over?: (c: Ctx) => void) => {
-  const f = F.f, hp = F.hp, cx = f * 0.17, w = F.L.ink, fem = !!o.fem;
-  // the ear on the far side shows less; the near ear sits behind the cheek
-  const earX = -Math.sign(f || 1) * 0.0 + (f >= 0 ? -0.36 + f * 0.25 : 0.36 + f * 0.25);
-  if (o.mask !== "full" && o.mask !== "cowl") part(c, sm([hp(earX, -0.08), hp(earX + (f >= 0 ? -0.08 : 0.08), -0.02), hp(earX + (f >= 0 ? -0.07 : 0.07), 0.14), hp(earX, 0.18)]), o.skin, F.L, { size: F.hs * 0.15, noDots: true });
+  const f = F.f, hp = F.hp, cx = f * 0.17, w = F.L.ink, fem = !!o.fem, hs = F.hs;
+  // which side of the face is lit: project the light onto the head's x axis
+  const ax = sub(hp(1, 0), hp(0, 0)), lit = (F.L.light[0] * ax[0] + F.L.light[1] * ax[1]) >= 0 ? 1 : -1, ss = -lit;
+  const full = o.mask === "full", visor = o.mask === "visor", open = !full && !visor;
+  // ear: rim, inner fold and a shadowed bowl
+  if (o.mask !== "full" && o.mask !== "cowl") {
+    const ex0 = f >= 0 ? -0.36 + f * 0.25 : 0.36 + f * 0.25, eo = f >= 0 ? -1 : 1;
+    part(c, sm([hp(ex0, -0.1), hp(ex0 + eo * 0.09, -0.06), hp(ex0 + eo * 0.09, 0.08), hp(ex0 + eo * 0.04, 0.19), hp(ex0, 0.2)]), o.skin, F.L, { size: hs * 0.15, noDots: true });
+    brush(c, [hp(ex0 + eo * 0.055, -0.04), hp(ex0 + eo * 0.03, 0.06), hp(ex0 + eo * 0.045, 0.13)], w * 0.5);
+  }
   under?.(c);
   const H = headShape(F, o.jaw ?? 1, fem);
   part(c, H, (cc) => {
     all(cc, o.skin);
     const mc = o.maskCol ?? "#223";
-    if (o.mask === "full") all(cc, mc);
-    else if (o.mask === "cowl") fillS(cc, sm([hp(-0.6, -0.7), hp(0.6, -0.7), hp(0.6, 0.06), hp(cx + 0.3, 0.1), hp(cx + 0.12, 0.2), hp(cx, 0.14), hp(cx - 0.12, 0.2), hp(cx - 0.3, 0.1), hp(-0.6, 0.06)], 0.6), mc);
-    else if (o.mask === "domino") fillS(cc, sm([hp(cx - 0.42, -0.1), hp(cx - 0.2, -0.17), hp(cx, -0.08), hp(cx + 0.2, -0.17), hp(cx + 0.42, -0.1), hp(cx + 0.36, 0.09), hp(cx + 0.14, 0.08), hp(cx, 0.02), hp(cx - 0.14, 0.08), hp(cx - 0.36, 0.09)], 0.7), mc);
-    else if (o.mask === "visor") fillS(cc, pg([hp(-0.6, -0.15), hp(0.6, -0.15), hp(0.6, 0.06), hp(-0.6, 0.06)]), mc);
+    if (full) all(cc, mc);
+    else if (o.mask === "cowl") fillS(cc, sm([hp(-0.6, -0.7), hp(0.6, -0.7), hp(0.6, 0.07), hp(cx + 0.3, 0.11), hp(cx + 0.13, 0.2), hp(cx, 0.14), hp(cx - 0.13, 0.2), hp(cx - 0.3, 0.11), hp(-0.6, 0.07)], 0.6), mc);
+    else if (o.mask === "domino") fillS(cc, sm([hp(cx - 0.44, -0.12), hp(cx - 0.2, -0.19), hp(cx, -0.09), hp(cx + 0.2, -0.19), hp(cx + 0.44, -0.12), hp(cx + 0.38, 0.09), hp(cx + 0.14, 0.08), hp(cx, 0.02), hp(cx - 0.14, 0.08), hp(cx - 0.38, 0.09)], 0.7), mc);
+    else if (visor) fillS(cc, pg([hp(-0.6, -0.15), hp(0.6, -0.15), hp(0.6, 0.06), hp(-0.6, 0.06)]), mc);
     if (o.beard) fillS(cc, sm([hp(-0.4, 0.1), hp(cx - 0.12, 0.22), hp(cx + 0.12, 0.22), hp(0.4, 0.1), hp(0.4, 0.7), hp(-0.4, 0.7)], 0.6), o.beard);
-  }, F.L, { size: F.hs * 0.62, noDots: true, shade: 0.22 });
-  // the face
-  const eyeY = -0.04, ex = (s: number) => cx + s * 0.155 * (s * f >= 0 ? 1 : 1 - Math.abs(f) * 0.45);
+    // the sculpted cel shadow: brow ridge, eye socket, cheekbone cut, jaw plane on the far side
+    cc.save(); cc.globalCompositeOperation = "multiply";
+    const X = (x: number, y: number) => hp(cx + ss * x, y);
+    fillS(cc, sm([X(0.07, -0.13), X(0.3, -0.16), X(0.75, -0.3), X(0.75, 0.8), X(0.1, 0.62), X(0.17, 0.46), X(0.28, 0.36), X(0.24, 0.2), X(0.29, 0.08), X(0.19, 0.04), X(0.11, 0.0)], 0.75), SHADE, 0.42);
+    if (open) {
+      for (const s of [-1, 1]) fillS(cc, sm([hp(cx + s * 0.04, -0.09), hp(cx + s * 0.16, -0.12), hp(cx + s * 0.27, -0.08), hp(cx + s * 0.16, -0.06)], 0.8), SHADE, 0.38); // socket under the brow
+      fillS(cc, sm([hp(cx + f * 0.06 + ss * 0.005, 0.04), hp(cx + f * 0.06 + ss * 0.07, 0.17), hp(cx + f * 0.06 + ss * 0.01, 0.21)], 0.8), SHADE, 0.5); // nose side
+      fillS(cc, sm([hp(cx - 0.06, 0.225), hp(cx + 0.07, 0.225), hp(cx + 0.03, 0.26), hp(cx - 0.03, 0.26)], 0.8), SHADE, 0.5); // under the nose
+      fillS(cc, sm([hp(cx - 0.07, 0.4), hp(cx + 0.07, 0.4), hp(cx + 0.04, 0.445), hp(cx - 0.04, 0.445)], 0.8), SHADE, 0.45); // under the lower lip
+      if (fem) fillS(cc, sm([hp(cx + lit * 0.2, 0.12), hp(cx + lit * 0.32, 0.13), hp(cx + lit * 0.3, 0.22), hp(cx + lit * 0.2, 0.2)], 0.9), "#e88a9a", 0.35); // blush
+    }
+    cc.restore();
+    // feathered hatching along the shadow edge, the inker's finish
+    if (!fem) for (let k = 0; k < 3; k++) { const y = 0.2 + k * 0.07; brush(cc, [X(0.29 - k * 0.02, y), X(0.38, y + 0.03)], w * 0.42, INK, 0.3, 0.3); }
+  }, F.L, { size: hs * 0.62, noDots: true, shade: 0.22 });
+  // eyes
+  const eyeY = -0.03, sc = (s: number) => (s * f >= 0 ? 1 : 1 - Math.abs(f) * 0.45), ex = (s: number) => cx + s * 0.16 * sc(s);
   const eyes = o.eyes ?? (o.mask && o.mask !== "none" ? "lens" : "human");
   for (const s of [-1, 1]) {
-    const x = ex(s), sc = s * f >= 0 ? 1 : 1 - Math.abs(f) * 0.45;
+    const x = ex(s), q = sc(s), E = (dx: number, dy: number) => hp(x + s * dx * q, eyeY + dy);
     if (eyes === "lens" || eyes === "glow" || eyes === "slit") {
-      const hgt = eyes === "slit" ? 0.035 : 0.07;
-      const lens = pg([hp(x - s * 0.1 * sc, eyeY - 0.005), hp(x - s * 0.02 * sc, eyeY + hgt * 0.15 - 0.01), hp(x + s * 0.11 * sc, eyeY - hgt * 0.6), hp(x + s * 0.07 * sc, eyeY + hgt), hp(x - s * 0.06 * sc, eyeY + hgt * 0.9)]);
+      const hh = eyes === "slit" ? 0.045 : 0.085, k = 1.2;
+      const lens = sm([E(-0.11 * k, 0.0), E(-0.04 * k, -hh * 0.2), E(0.06 * k, -hh * 0.55), E(0.13 * k, -hh * 0.85), E(0.1 * k, hh * 0.45), E(0.02 * k, hh * 0.8), E(-0.08 * k, hh * 0.55)], 0.55);
+      if (eyes === "glow") { c.save(); c.globalCompositeOperation = "screen"; fillS(c, circ(...hp(x, eyeY), hs * 0.12), o.eyeCol ?? "#fff6a8", 0.35); c.restore(); }
       fillS(c, lens, eyes === "glow" ? (o.eyeCol ?? "#fff6a8") : "#fbfaf2");
-      c.beginPath(); lens.build(c); c.lineWidth = w * 0.7; c.strokeStyle = INK; c.lineJoin = "round"; c.stroke();
+      c.save(); clipS(c, lens); fillS(c, shifted(lens, mul(F.L.light, hs * 0.03)), "#ffffff"); c.globalCompositeOperation = "multiply"; c.save(); clipOut(c, shifted(lens, mul(F.L.light, hs * 0.035))); all(c, eyes === "glow" ? "#d8c8ff" : "#b8c4e8"); c.restore(); c.restore();
+      c.beginPath(); lens.build(c); c.lineWidth = w * 0.95; c.strokeStyle = INK; c.lineJoin = "round"; c.stroke();
+      brush(c, [E(-0.13 * k, -0.005), E(0.02, -hh * 0.55 - 0.02), E(0.15 * k, -hh * 0.95)], w * 1.3); // heavy upper edge
     } else {
-      const k = fem ? 1.35 : 1;
-      const lid = [hp(x - 0.08 * sc * s * k, eyeY + 0.012), hp(x - 0.01 * s * sc, eyeY - 0.035 * k), hp(x + 0.085 * s * sc * k, eyeY - 0.008)];
-      if (fem && o.lids) fillS(c, sm([hp(x - 0.09 * sc * s * k, eyeY + 0.0), hp(x, eyeY - 0.09), hp(x + 0.1 * s * sc * k, eyeY - 0.03), hp(x + 0.08 * s * sc * k, eyeY - 0.005), hp(x, eyeY - 0.04)]), o.lids, 0.85);
-      fillS(c, sm([...lid, hp(x + 0.05 * s * sc * k, eyeY + 0.032 * k), hp(x - 0.05 * s * sc * k, eyeY + 0.03 * k)]), "#fbf7ee");
-      fillS(c, circ(...hp(x + f * 0.02, eyeY + 0.003), F.hs * 0.03 * k), o.eyeCol ?? "#2a3a5a"); fillS(c, circ(...hp(x + f * 0.02, eyeY + 0.003), F.hs * 0.014 * k), INK); fillS(c, circ(...hp(x + f * 0.02 - 0.012, eyeY - 0.01), F.hs * 0.007 * k), "#ffffff");
-      brush(c, lid, w * (fem ? 1.4 : 0.9));
-      if (fem) { brush(c, [hp(x + 0.07 * s * sc * k, eyeY - 0.012), hp(x + 0.125 * s * sc * k, eyeY - 0.05)], w * 0.8); brush(c, [hp(x - 0.04 * s * sc * k, eyeY + 0.04 * k), hp(x + 0.04 * s * sc * k, eyeY + 0.038 * k)], w * 0.35); }
+      const k = fem ? 1.5 : 1.12;
+      const top = [E(-0.085 * k, 0.012), E(-0.03 * k, -0.03 * k), E(0.04 * k, -0.035 * k), E(0.095 * k, -0.004)];
+      const eye = sm([...top, E(0.06 * k, 0.026 * k), E(-0.02 * k, 0.03 * k), E(-0.07 * k, 0.022)], 0.85);
+      if (fem && o.lids) fillS(c, sm([E(-0.095 * k, 0.0), E(-0.02 * k, -0.075 * k), E(0.1 * k, -0.045 * k), E(0.1 * k, -0.005), E(0.0, -0.035 * k)]), o.lids, 0.8);
+      fillS(c, eye, "#fbf7ee");
+      c.save(); clipS(c, eye);
+      const ic = hp(x + f * 0.025, eyeY + 0.002);
+      fillS(c, circ(ic[0], ic[1], hs * 0.034 * k), o.eyeCol ?? "#3a5a8a"); fillS(c, circ(ic[0], ic[1], hs * 0.017 * k), INK);
+      fillS(c, pg([E(-0.2, -0.1), E(0.2, -0.1), E(0.2, -0.012 * k), E(-0.2, -0.012 * k)]), SHADE, 0.35); // lid shadow over the eyeball
+      c.restore();
+      fillS(c, circ(ic[0] - hs * 0.012, ic[1] - hs * 0.012, hs * 0.009 * k), "#ffffff");
+      brush(c, top, w * (fem ? 1.6 : 1.2), INK, 0.1, 0.25);
+      if (fem) { for (const t of [0.55, 0.85]) { const a = lerp(top[2], top[3], t), b = add(a, mul(norm(sub(hp(x + s * 0.3, eyeY - 0.18), a)), hs * 0.045)); brush(c, [a, b], w * 0.7, INK, 0.1, 0.6); } }
+      else brush(c, [E(-0.07 * k, -0.06), E(0.02, -0.07), E(0.08 * k, -0.05)], w * 0.35); // upper lid crease
+      brush(c, [E(-0.03 * k, 0.034 * k), E(0.05 * k, 0.03 * k)], w * 0.35);
     }
-    if (o.brows !== false && o.mask !== "full") brush(c, [hp(x - s * 0.1 * sc, eyeY - (fem ? 0.1 : 0.07)), hp(x + s * 0.02, eyeY - (fem ? 0.13 : 0.12)), hp(x + s * 0.12 * sc, eyeY - (fem ? 0.12 : 0.11))], w * (fem ? 0.9 : 1.5));
+    // brows: a filled wedge, heavy at the nose and pulled down in a scowl; a clean arch for women
+    if (o.brows !== false && !full) {
+      if (fem) brush(c, [E(-0.1, -0.1), E(0.0, -0.14), E(0.13, -0.12)], w * 1.0, INK, 0.2, 0.5);
+      else fillS(c, sm([E(-0.115, -0.06), E(-0.12, -0.105), E(0.02, -0.14), E(0.15, -0.135), E(0.17, -0.105), E(0.04, -0.1)], 0.75), INK);
+    }
   }
-  if (o.mask !== "full" && o.mask !== "visor") {
-    // nose: the shadow side plane and a nostril tick
+  if (open) {
+    // nose: bridge on the shadow side, a bulb and two nostril ticks
     const nx = cx + f * 0.06;
-    brush(c, [hp(nx - f * 0.02, 0.02), hp(nx + 0.02 + f * 0.04, 0.17), hp(nx - 0.02 * Math.sign(f || 1), 0.2)], w * 0.8);
-    const m = o.mouth ?? "set", my = 0.33, mw = fem ? 0.1 : 0.12;
+    if (!fem) brush(c, [hp(nx + ss * 0.035, -0.05), hp(nx + ss * 0.045, 0.08)], w * 0.5);
+    brush(c, [hp(nx + ss * 0.05, 0.12), hp(nx + ss * 0.035, 0.2), hp(nx, 0.215), hp(nx - ss * 0.02, 0.205)], w * (fem ? 0.6 : 0.85));
+    brush(c, [hp(nx - 0.055, 0.195), hp(nx - 0.04, 0.215)], w * 0.6); brush(c, [hp(nx + 0.055, 0.195), hp(nx + 0.04, 0.215)], w * 0.6);
+    const m = o.mouth ?? "set", my = 0.33, mw = fem ? 0.1 : 0.125;
     if (m === "grit" || m === "snarl") {
-      const mo = sm([hp(cx - mw, my - 0.02), hp(cx, my - 0.04), hp(cx + mw, my - 0.02), hp(cx + mw * 0.9, my + 0.05), hp(cx, my + 0.065), hp(cx - mw * 0.9, my + 0.05)], 0.6);
-      fillS(c, mo, "#fbf7ee"); c.save(); clipS(c, mo); stroke(c, [hp(cx - mw, my + 0.012), hp(cx + mw, my + 0.012)], w * 0.5); for (const k of [-0.6, -0.2, 0.2, 0.6]) stroke(c, [hp(cx + k * mw, my - 0.05), hp(cx + k * mw, my + 0.08)], w * 0.4); c.restore();
-      c.beginPath(); mo.build(c); c.lineWidth = w * 0.8; c.strokeStyle = INK; c.stroke();
-    } else if (m === "shout") {
-      const mo = sm([hp(cx - mw, my - 0.03), hp(cx, my - 0.05), hp(cx + mw, my - 0.03), hp(cx + mw * 0.6, my + 0.1), hp(cx, my + 0.13), hp(cx - mw * 0.6, my + 0.1)], 0.7);
-      fillS(c, mo, "#3a0f18"); c.save(); clipS(c, mo); fillS(c, pg([hp(cx - mw, my - 0.06), hp(cx + mw, my - 0.06), hp(cx + mw, my - 0.01), hp(cx - mw, my - 0.01)]), "#fbf7ee"); fillS(c, sm([hp(cx - 0.06, my + 0.14), hp(cx, my + 0.07), hp(cx + 0.06, my + 0.14)]), "#c8445a"); c.restore();
+      const sn = m === "snarl" ? 0.03 : 0;
+      const mo = sm([hp(cx - mw, my - 0.015), hp(cx - mw * 0.4, my - 0.04 - sn), hp(cx + mw * 0.4, my - 0.04 - sn), hp(cx + mw, my - 0.015), hp(cx + mw * 0.85, my + 0.05), hp(cx, my + 0.068), hp(cx - mw * 0.85, my + 0.05)], 0.6);
+      fillS(c, mo, "#3a0f18"); c.save(); clipS(c, mo);
+      fillS(c, pg([hp(cx - mw * 1.2, my - 0.08), hp(cx + mw * 1.2, my - 0.08), hp(cx + mw * 1.2, my + 0.006), hp(cx - mw * 1.2, my + 0.006)]), "#fbf7ee");
+      fillS(c, pg([hp(cx - mw * 1.2, my + 0.022), hp(cx + mw * 1.2, my + 0.022), hp(cx + mw * 1.2, my + 0.1), hp(cx - mw * 1.2, my + 0.1)]), "#efe6d6");
+      for (const k of [-0.62, -0.22, 0.2, 0.6]) { stroke(c, [hp(cx + k * mw, my - 0.06), hp(cx + k * mw, my + 0.006)], w * 0.38); stroke(c, [hp(cx + (k + 0.05) * mw, my + 0.022), hp(cx + (k + 0.05) * mw, my + 0.09)], w * 0.32); }
+      if (m === "snarl") for (const s of [-1, 1]) fillS(c, pg([hp(cx + s * mw * 0.55, my - 0.05), hp(cx + s * mw * 0.75, my - 0.05), hp(cx + s * mw * 0.65, my + 0.02)]), "#ffffff");
+      c.restore();
       c.beginPath(); mo.build(c); c.lineWidth = w * 0.9; c.strokeStyle = INK; c.stroke();
-    } else if (m === "smirk") {
-      brush(c, [hp(cx - mw, my + 0.01), hp(cx, my + 0.015), hp(cx + mw, my - 0.025), hp(cx + mw * 1.2, my - 0.04)], w * 0.95);
-    } else if (m === "set") brush(c, [hp(cx - mw, my), hp(cx, my + 0.01), hp(cx + mw, my)], w * 0.95);
-    if (o.lips && m !== "shout") { fillS(c, sm([hp(cx - mw * 0.9, my + 0.01), hp(cx, my + 0.02), hp(cx + mw * 0.9, my + 0.01), hp(cx, my + 0.065)]), o.lips); }
-    if (!fem && m !== "shout") brush(c, [hp(cx - 0.05, my + 0.1), hp(cx + 0.05, my + 0.1)], w * 0.6);
-    if (o.chinCleft) brush(c, [hp(cx, 0.47), hp(cx, 0.52)], w * 0.6);
-    // cheekbone plane on the shadow side
-    const sd = f >= 0 ? -1 : 1; brush(c, [hp(cx + sd * 0.25, 0.06), hp(cx + sd * 0.2, 0.2), hp(cx + sd * 0.17, 0.27)], w * 0.6);
+      if (o.lips) brush(c, [hp(cx - mw * 0.8, my + 0.075), hp(cx, my + 0.088), hp(cx + mw * 0.8, my + 0.075)], w * 0.9, o.lips);
+      brush(c, [hp(cx - mw * 1.25, my - 0.03), hp(cx - mw * 1.05, my + 0.04)], w * 0.5); brush(c, [hp(cx + mw * 1.25, my - 0.03), hp(cx + mw * 1.05, my + 0.04)], w * 0.5);
+    } else if (m === "shout") {
+      const mo = sm([hp(cx - mw * 1.05, my - 0.03), hp(cx, my - 0.055), hp(cx + mw * 1.05, my - 0.03), hp(cx + mw * 0.7, my + 0.11), hp(cx, my + 0.14), hp(cx - mw * 0.7, my + 0.11)], 0.7);
+      fillS(c, mo, "#3a0f18"); c.save(); clipS(c, mo);
+      fillS(c, pg([hp(cx - mw * 1.2, my - 0.07), hp(cx + mw * 1.2, my - 0.07), hp(cx + mw * 1.2, my - 0.012), hp(cx - mw * 1.2, my - 0.012)]), "#fbf7ee");
+      fillS(c, sm([hp(cx - 0.07, my + 0.15), hp(cx - 0.02, my + 0.07), hp(cx + 0.06, my + 0.08), hp(cx + 0.08, my + 0.15)]), "#c8445a"); c.restore();
+      c.beginPath(); mo.build(c); c.lineWidth = w * 0.95; c.strokeStyle = INK; c.stroke();
+      if (o.lips) { c.beginPath(); mo.build(c); c.lineWidth = w * 0.5; c.strokeStyle = o.lips; c.stroke(); }
+    } else {
+      const lift = m === "smirk" ? 1 : 0, lw = fem ? 0.85 : 0.95;
+      if (o.lips) {
+        const up = sm([hp(cx - mw, my + 0.004 - lift * 0.0), hp(cx - mw * 0.4, my - 0.03), hp(cx, my - 0.02), hp(cx + mw * 0.4, my - 0.03), hp(cx + mw, my - lift * 0.03), hp(cx, my + 0.008)], 0.8);
+        const lo = sm([hp(cx - mw * 0.9, my + 0.006), hp(cx, my + 0.012), hp(cx + mw * 0.9, my + 0.0 - lift * 0.02), hp(cx + mw * 0.4, my + 0.06), hp(cx - mw * 0.4, my + 0.06)], 0.85);
+        fillS(c, up, o.lips); fillS(c, lo, o.lips); c.save(); clipS(c, up); c.globalCompositeOperation = "multiply"; all(c, "#b8a0c8"); c.restore();
+        fillS(c, sm([hp(cx - mw * 0.25, my + 0.03), hp(cx + mw * 0.15, my + 0.025), hp(cx + mw * 0.1, my + 0.04), hp(cx - mw * 0.2, my + 0.042)]), "#ffffff", 0.7);
+      }
+      brush(c, [hp(cx - mw, my + 0.004), hp(cx - mw * 0.3, my + 0.012), hp(cx + mw * 0.4, my + 0.008 - lift * 0.01), hp(cx + mw * (1 + lift * 0.2), my - lift * 0.045)], w * lw, INK, 0.2, 0.2);
+      if (!o.lips) brush(c, [hp(cx - mw * 0.55, my + 0.07), hp(cx, my + 0.078), hp(cx + mw * 0.55, my + 0.07)], w * 0.55);
+      if (lift) brush(c, [hp(cx + mw * 1.15, my - 0.06), hp(cx + mw * 1.28, my + 0.0)], w * 0.45);
+    }
+    if (!fem && m !== "shout") brush(c, [hp(cx - 0.05, my + 0.13), hp(cx, my + 0.12), hp(cx + 0.05, my + 0.13)], w * 0.45);
+    if (o.chinCleft) brush(c, [hp(cx, 0.46), hp(cx, 0.52)], w * 0.6);
+    // smile-fold from the nostril and the cheekbone line on the shadow side
+    if (!fem) { brush(c, [hp(cx + ss * 0.1, 0.19), hp(cx + ss * 0.16, 0.3), hp(cx + ss * 0.15, 0.36)], w * 0.5); brush(c, [hp(cx - ss * 0.1, 0.2), hp(cx - ss * 0.14, 0.29)], w * 0.35); }
   }
   over?.(c);
 };
